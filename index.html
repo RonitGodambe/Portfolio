@@ -2428,6 +2428,26 @@
             var $ = function (el, sel) { return el.querySelector(sel); };
             var $$ = function (el, sel) { return Array.prototype.slice.call(el.querySelectorAll(sel)); };
 
+            /* zoom helpers: start scale + blur are softened on narrow screens */
+            var Z = function (n) { return function () { return window.innerWidth < 700 ? 1 - (1 - n) * 0.6 : n; }; };
+            var B = function (n) { return function () { return "blur(" + (window.innerWidth < 700 ? n * 0.5 : n) + "px)"; }; };
+
+            /* scrubbed "camera approaches the type" tween on an element's own transform/filter;
+               `extra` props (rotation, rotationX...) animate to 0; `op` adds the opacity fade-in
+               (only used where no other tween on that element already animates opacity) */
+            function zoom(tl, el, at, dur, s0, origin, blur, extra, op) {
+                var from = { scale: Z(s0), filter: B(blur), transformOrigin: origin };
+                var to = { scale: 1, filter: "blur(0px)", duration: dur, ease: "power4.out" };
+                if (op) { from.opacity = 0; to.opacity = 1; }
+                if (extra) {
+                    for (var k in extra) {
+                        from[k] = extra[k];
+                        to[k] = (k === "transformPerspective") ? extra[k] : 0;
+                    }
+                }
+                tl.fromTo(el, from, to, at);
+            }
+
 
             /* split text for the About word reveal */
             $$(sheets[1], ".about-text p").forEach(function (p) {
@@ -2502,7 +2522,12 @@
 
             var intro = gsap.timeline({ defaults: { ease: "power4.out" } });
             intro
-                .from($$(hero, ".hero-name .ln-in"), { yPercent: 118, duration: 1.4, stagger: 0.14 }, 0.15)
+                .fromTo($(hero, ".hero-name .l1 .ln-in"),
+                    { yPercent: 118, scale: Z(0.5), filter: B(14), transformOrigin: "0% 100%" },
+                    { yPercent: 0, scale: 1, filter: "blur(0px)", duration: 1.5, ease: "power4.out" }, 0.1)
+                .fromTo($(hero, ".hero-name .l2 .ln-in"),
+                    { yPercent: 112, xPercent: 6, scale: Z(0.4), filter: B(18), transformOrigin: "100% 100%" },
+                    { yPercent: 0, xPercent: 0, scale: 1, filter: "blur(0px)", duration: 1.8, ease: "power4.out" }, 0.32)
                 .fromTo($(hero, ".portrait"),
                     { clipPath: "inset(100% 0% 0% 0%)" },
                     { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "power3.inOut" }, 0.05)
@@ -2513,137 +2538,233 @@
                     { opacity: 0, y: 26, duration: 1, stagger: 0.1 }, 0.9);
 
 
-            /* ===== ABOUT: heading slides in from opposite sides, words ignite, specs cascade ===== */
+            /* distances shrink on narrow screens (re-evaluated on refresh) */
+            var D = function (n) {
+                return function () { return n * (window.innerWidth < 700 ? 0.4 : 1); };
+            };
+            var END = "inset(-12% -3% -28% -3%)";   /* clip end state: never cuts glyphs/strokes */
+
+            function labelIn(tl, sheet, fromX) {
+                tl.fromTo($(sheet, ".section-label"), { opacity: 0, x: D(fromX) }, { opacity: 1, x: 0, duration: 0.25 }, 0);
+            }
+
+
+            /* ===== ABOUT ===== */
 
             var about = sheets[1];
-            var words = $$(about, ".w");
-            var wStart = 0.3, wEach = 0.03, wDur = 0.12;
-            var wEnd = wStart + (words.length - 1) * wEach + wDur;
             var tlAbout = enter(about);
-            label(tlAbout, about);
-            tlAbout.fromTo($(about, ".l1 .ln-in"), { xPercent: -45, yPercent: 40, opacity: 0 }, { xPercent: 0, yPercent: 0, opacity: 1, duration: 0.4 }, 0.02);
-            tlAbout.fromTo($(about, ".l2 .ln-in"), { xPercent: 45, yPercent: 40, opacity: 0 }, { xPercent: 0, yPercent: 0, opacity: 1, duration: 0.4 }, 0.1);
-            tlAbout.fromTo(words, { opacity: 0.1, y: 10 }, { opacity: 1, y: 0, duration: wDur, stagger: wEach }, wStart);
+            labelIn(tlAbout, about, 120);
+            tlAbout.fromTo($(about, ".l1 .ln-in"),
+                { xPercent: -70, yPercent: 35, rotation: -4, opacity: 0, transformOrigin: "0% 100%" },
+                { xPercent: 0, yPercent: 0, rotation: 0, opacity: 1, duration: 0.5 }, 0.04);
+            tlAbout.fromTo($(about, ".l2 .ln-in"),
+                { xPercent: 70, yPercent: 35, rotation: 4, opacity: 0, transformOrigin: "100% 100%" },
+                { xPercent: 0, yPercent: 0, rotation: 0, opacity: 1, duration: 0.5 }, 0.14);
+            zoom(tlAbout, $(about, ".l1 .ln-in"), 0.04, 0.55, 0.55, "0% 100%", 10);
+            zoom(tlAbout, $(about, ".l2 .ln-in"), 0.2, 0.5, 0.4, "100% 100%", 14);
+
+            var wStart = 0.32, wEach = 0.035, wDur = 0.12, wCount = 0;
+            $$(about, ".about-text p").forEach(function (p) {
+                var ws = $$(p, ".w");
+                var t0 = wStart + wCount * wEach;
+                var len = ws.length * wEach + 0.1;
+                tlAbout.fromTo(p, { clipPath: "inset(-10% 100% -10% -2%)" }, { clipPath: "inset(-10% -2% -10% -2%)", duration: len }, t0);
+                tlAbout.fromTo(ws, { opacity: 0.1, y: 12 }, { opacity: 1, y: 0, duration: wDur, stagger: wEach }, t0);
+                wCount += ws.length;
+            });
+            var wEnd = wStart + wCount * wEach + wDur;
             $$(about, ".info-box").forEach(function (b, i) {
-                tlAbout.fromTo(b, { opacity: 0, x: -50 - i * 20 }, { opacity: 1, x: 0, duration: 0.25 }, wStart + i * 0.1);
+                var side = i % 2 ? 1 : -1;
+                tlAbout.fromTo(b,
+                    { opacity: 0, x: D(side * 110), y: 24, scale: 0.9, rotation: side * 2 },
+                    { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.3 }, 0.55 + i * 0.22);
             });
 
+            /* outgoing: only props the enter timeline does not touch on these elements */
             leave(about)
                 .to($(about, ".l1"), { xPercent: -6 }, 0)
                 .to($(about, ".l2"), { xPercent: 6 }, 0)
+                .to($(about, ".about-text"), { opacity: 0.5, y: -18 }, 0)
                 .to($(about, ".about-info"), { y: -30 }, 0);
 
 
-            /* ===== PROJECTS: each row has its own direction, clip and inner motion ===== */
+            /* ===== PROJECTS ===== */
 
             var proj = sheets[2];
             var tlProj = enter(proj);
-            label(tlProj, proj);
-            tlProj.fromTo($(proj, ".section-title .ln-in"), { yPercent: 115 }, { yPercent: 0, duration: 0.3 }, 0.02);
+            labelIn(tlProj, proj, 120);
+            tlProj.fromTo($(proj, ".section-title .ln-in"), { xPercent: 70, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.35 }, 0.02);
+            zoom(tlProj, $(proj, ".section-title .ln-in"), 0.02, 0.5, 0.5, "100% 50%", 10);
 
             var rows = $$(proj, ".project");
-            var dirs = [-1, 1, -1];
+
+            /* row 1 from the left, row 2 from the right, row 3 from the bottom with a clip */
+            tlProj.fromTo(rows[0], { x: D(-340), opacity: 0 }, { x: 0, opacity: 1, duration: 0.5 }, 0.15);
+            tlProj.fromTo(rows[1], { x: D(340), opacity: 0 }, { x: 0, opacity: 1, duration: 0.5 }, 0.32);
+            tlProj.fromTo(rows[2],
+                { y: D(140), clipPath: "inset(100% -2% -10% -2%)" },
+                { y: 0, clipPath: "inset(-10% -2% -10% -2%)", duration: 0.55 }, 0.5);
+
+            var rowAt = [0.15, 0.32, 0.5];
             var clips = ["inset(0% 100% 0% 0%)", "inset(0% 0% 0% 100%)", "inset(100% 0% 0% 0%)"];
 
             rows.forEach(function (row, i) {
-                var at = 0.2 + i * 0.22;
-                tlProj.fromTo(row, { xPercent: dirs[i] * 32, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.5 }, at);
-                tlProj.fromTo($(row, ".p-visual"), { clipPath: clips[i] }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5 }, at + 0.1);
-                tlProj.fromTo($(row, ".p-num"), { opacity: 0, xPercent: dirs[i] * -40 }, { opacity: 1, xPercent: 0, duration: 0.45 }, at);
-                tlProj.fromTo($(row, ".h3 .ln-in, h3 .ln-in"), { yPercent: 115 }, { yPercent: 0, duration: 0.3 }, at + 0.18);
+                var at = rowAt[i];
 
+                /* oversized numbers, each with its own motion */
+                if (i === 0) {
+                    tlProj.fromTo($(row, ".p-num"), { opacity: 0, xPercent: -90, scale: Z(0.35), transformOrigin: "0% 50%" }, { opacity: 1, xPercent: 0, scale: 1, duration: 0.45 }, at + 0.05);
+                } else if (i === 1) {
+                    tlProj.fromTo($(row, ".p-num"), { opacity: 0, scale: 0.25, rotation: 14, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, rotation: 0, duration: 0.5 }, at + 0.05);
+                } else {
+                    tlProj.fromTo($(row, ".p-num"), { opacity: 0, yPercent: 130, scale: Z(0.5), transformOrigin: "50% 100%" }, { opacity: 1, yPercent: 0, scale: 1, duration: 0.45 }, at + 0.1);
+                }
+
+                /* visual panel unmasks in its own direction */
+                tlProj.fromTo($(row, ".p-visual"), { clipPath: clips[i] }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5 }, at + 0.1);
+
+                /* masked title, then number label, description, tags and link slightly later */
+                tlProj.fromTo($(row, "h3 .ln-in"), { yPercent: 115 }, { yPercent: 0, duration: 0.3 }, at + 0.18);
+                zoom(tlProj, $(row, "h3 .ln-in"), at + 0.18, 0.42, 0.5, ["0% 100%", "100% 100%", "50% 100%"][i], 8, i === 1 ? { rotation: 3 } : null, true);
+                tlProj.fromTo($(row, ".project-number"), { opacity: 0, x: D(-30) }, { opacity: 1, x: 0, duration: 0.2 }, at + 0.15);
+                tlProj.fromTo($(row, ".p-main p"), { opacity: 0, x: D(i === 1 ? 60 : -60) }, { opacity: 1, x: 0, duration: 0.3 }, at + 0.28);
+                tlProj.fromTo($$(row, ".tech"), { opacity: 0, y: 14, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.2, stagger: 0.05 }, at + 0.36);
+                tlProj.fromTo($(row, ".project-link"), { opacity: 0, x: D(40) }, { opacity: 1, x: 0, duration: 0.25 }, at + 0.42);
+
+                /* the CSS compositions */
                 if (i === 0) {
                     tlProj.fromTo($$(row, ".b"), { scaleY: 0 }, { scaleY: 1, duration: 0.35, stagger: 0.05 }, at + 0.25);
                 } else if (i === 1) {
                     tlProj.fromTo($(row, ".ring"), { scale: 0 }, { scale: 1, duration: 0.45 }, at + 0.25);
-                    tlProj.fromTo($(row, ".aa"), { yPercent: 70 }, { yPercent: 0, duration: 0.4 }, at + 0.2);
+                    tlProj.fromTo($(row, ".aa"), { yPercent: 70, rotation: -6 }, { yPercent: 0, rotation: 0, duration: 0.4 }, at + 0.2);
                     tlProj.fromTo($(row, ".dash"), { scaleX: 0, transformOrigin: "100% 50%" }, { scaleX: 1, duration: 0.3 }, at + 0.4);
                 } else {
                     tlProj.fromTo($(row, ".c1"), { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35 }, at + 0.2);
                     tlProj.fromTo($(row, ".c2"), { y: -50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, at + 0.28);
                     tlProj.fromTo($(row, ".c3"), { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35 }, at + 0.36);
-                    tlProj.fromTo($(row, ".play"), { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.2 }, at + 0.5);
+                    tlProj.fromTo($(row, ".play"), { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.2 }, at + 0.55);
                 }
             });
 
-            /* while Services covers Projects, rows drift apart */
             var tlProjLeave = leave(proj);
+            tlProjLeave.to($(proj, ".section-title"), { x: D(-50) }, 0);
             rows.forEach(function (row, i) {
-                tlProjLeave.to(row, { xPercent: dirs[i] * 6 }, 0);
+                tlProjLeave.to($(row, ".p-main"), { xPercent: i === 1 ? 4 : -4, opacity: 0.55 }, 0);
+                tlProjLeave.to($(row, ".p-visual"), { scale: 1.06 }, 0);
             });
 
 
-            /* ===== SERVICES: light sheet, wipe-down numbers, rising titles, alternating slides ===== */
+            /* ===== SERVICES ===== */
 
             var serv = sheets[3];
             var tlServ = enter(serv);
-            label(tlServ, serv);
-            tlServ.fromTo($(serv, ".section-title .ln-in"), { yPercent: 115 }, { yPercent: 0, duration: 0.3 }, 0.02);
-            $$(serv, ".service").forEach(function (s, i) {
-                var at = 0.2 + i * 0.24;
+            labelIn(tlServ, serv, 120);
+            tlServ.fromTo($(serv, ".section-title .ln-in"), { xPercent: 70, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.35 }, 0.02);
+            zoom(tlServ, $(serv, ".section-title .ln-in"), 0.02, 0.5, 0.45, "0% 100%", 10, { rotation: -3 });
+            var svcs = $$(serv, ".service");
+
+            /* each service arrives from a different direction */
+            tlServ.fromTo(svcs[0], { x: D(-260), opacity: 0 }, { x: 0, opacity: 1, duration: 0.5 }, 0.12);
+            tlServ.fromTo(svcs[1], { x: D(260), opacity: 0 }, { x: 0, opacity: 1, duration: 0.5 }, 0.3);
+            tlServ.fromTo(svcs[2],
+                { y: D(130), opacity: 0, rotationX: -38, transformPerspective: 900, transformOrigin: "50% 100%" },
+                { y: 0, opacity: 1, rotationX: 0, duration: 0.55 }, 0.48);
+
+            var svcTitleFrom = [{ xPercent: -105 }, { xPercent: 105 }, { yPercent: 115 }];
+            svcs.forEach(function (s, i) {
+                var at = [0.12, 0.3, 0.48][i];
                 tlServ.fromTo($(s, ".service-number"),
-                    { clipPath: "inset(0% 0% 100% 0%)", y: 30 },
-                    { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 0.4 }, at);
-                tlServ.fromTo($(s, ".ln-in"), { yPercent: 115 }, { yPercent: 0, duration: 0.35 }, at + 0.1);
-                tlServ.fromTo($(s, "p"), { opacity: 0, x: i % 2 ? 50 : -50 }, { opacity: 1, x: 0, duration: 0.35 }, at + 0.2);
+                    { clipPath: "inset(0% 0% 100% 0%)", scale: Z(0.25), rotation: i === 1 ? 6 : -6, transformOrigin: "0% 100%" },
+                    { clipPath: END, scale: 1, rotation: 0, duration: 0.5, ease: "power4.out" }, at + 0.05);
+                tlServ.fromTo($(s, "h3 .ln-in"), svcTitleFrom[i], { xPercent: 0, yPercent: 0, duration: 0.4 }, at + 0.16);
+                zoom(tlServ, $(s, "h3 .ln-in"), at + 0.16, 0.45, 0.5, ["0% 50%", "100% 50%", "50% 100%"][i], 8, null, true);
+                tlServ.fromTo($(s, "p"), { opacity: 0, y: 34, x: D(i % 2 ? 40 : -40) }, { opacity: 1, y: 0, x: 0, duration: 0.35 }, at + 0.3);
             });
 
             leave(serv)
-                .to($$(serv, ".service")[0], { xPercent: -3 }, 0)
-                .to($$(serv, ".service")[1], { xPercent: 3 }, 0)
-                .to($$(serv, ".service")[2], { xPercent: -3 }, 0);
+                .to($(serv, ".section-title"), { x: D(-40) }, 0)
+                .to($$(serv, ".svc-body"), { y: -22, opacity: 0.55 }, 0)
+                .to(svcs[0], { xPercent: -3 }, 0)
+                .to(svcs[1], { xPercent: 3 }, 0)
+                .to(svcs[2], { xPercent: -3 }, 0);
 
 
-            /* ===== SKILLS: rows slam in from alternating sides, items ignite in sequence ===== */
+            /* ===== SKILLS ===== */
 
             var skl = sheets[4];
             var tlSkl = enter(skl);
-            label(tlSkl, skl);
-            tlSkl.fromTo($(skl, ".section-title .ln-in"), { yPercent: 115 }, { yPercent: 0, duration: 0.3 }, 0.02);
+            labelIn(tlSkl, skl, 120);
+            tlSkl.fromTo($(skl, ".section-title .ln-in"), { xPercent: 70, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.35 }, 0.02);
+            zoom(tlSkl, $(skl, ".section-title .ln-in"), 0.02, 0.5, 0.5, "50% 100%", 10, { rotationX: -35, transformPerspective: 800 });
             var skRows = $$(skl, ".skill-row");
             skRows.forEach(function (r, i) {
-                tlSkl.fromTo(r, { xPercent: i % 2 ? 60 : -60 }, { xPercent: 0, duration: 0.55 }, 0.12 + i * 0.12);
-            });
-            $$(skl, ".skill").forEach(function (s, i) {
-                tlSkl.fromTo(s,
-                    { opacity: 0, clipPath: "inset(0% 100% 0% 0%)" },
-                    { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.28 }, 0.2 + i * 0.07);
+                var at = 0.12 + i * 0.22;
+                var side = i % 2 ? 1 : -1;
+                tlSkl.fromTo(r, { x: D(side * 360) }, { x: 0, duration: 0.6 }, at);
+                $$(r, ".skill").forEach(function (s, j) {
+                    var big = s.classList.contains("s-xxl") || s.classList.contains("s-xl");
+                    var from = { clipPath: "inset(-12% 100% -28% 0%)", opacity: 0 };
+                    var to = { clipPath: END, opacity: 1, duration: big ? 0.5 : 0.32 };
+                    from.scale = Z(big ? 0.4 : 0.65); to.scale = 1;
+                    from.transformOrigin = "0% 100%"; to.ease = "power3.out";
+                    if (big) {
+                        from.skewX = side * -10; to.skewX = 0;
+                        from.filter = B(8); to.filter = "blur(0px)";
+                    } else {
+                        from.yPercent = 40; to.yPercent = 0;
+                    }
+                    tlSkl.fromTo(s, from, to, at + 0.1 + j * 0.12);
+                });
             });
 
             var tlSklLeave = leave(skl);
+            tlSklLeave.to($(skl, ".section-title"), { x: D(-40) }, 0);
             skRows.forEach(function (r, i) {
-                tlSklLeave.to(r, { xPercent: i % 2 ? -7 : 7 }, 0);
+                tlSklLeave.to(r, { xPercent: i % 2 ? -7 : 7, opacity: 0.6 }, 0);
             });
 
 
-            /* ===== EXPERIENCE: the line draws, dots light up, huge dates unmask in order ===== */
+            /* ===== EXPERIENCE ===== */
 
             var exp = sheets[5];
             var tlExp = enter(exp);
-            label(tlExp, exp);
-            tlExp.fromTo($(exp, ".section-title .ln-in"), { yPercent: 115 }, { yPercent: 0, duration: 0.3 }, 0.02);
-            tlExp.fromTo($(exp, ".timeline-line"), { scaleY: 0 }, { scaleY: 1, duration: 0.9 }, 0.15);
+            labelIn(tlExp, exp, 120);
+            tlExp.fromTo($(exp, ".section-title .ln-in"), { xPercent: 70, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.35 }, 0.02);
+            zoom(tlExp, $(exp, ".section-title .ln-in"), 0.02, 0.5, 0.5, "0% 50%", 10, { rotation: 2 });
+            tlExp.fromTo($(exp, ".timeline-line"), { scaleY: 0 }, { scaleY: 1, duration: 1.0 }, 0.12);
             $$(exp, ".timeline-item").forEach(function (it, i) {
-                var at = 0.2 + i * 0.25;
+                var at = 0.2 + i * 0.28;
                 tlExp.fromTo($(it, ".t-dot"), { scale: 0 }, { scale: 1, duration: 0.12 }, at);
+                /* dates from the right, behind a clip */
                 tlExp.fromTo($(it, ".timeline-date"),
-                    { clipPath: "inset(0% 100% 0% 0%)", x: -40 },
-                    { clipPath: "inset(0% 0% 0% 0%)", x: 0, duration: 0.4 }, at);
-                tlExp.fromTo($$(it, "h3, p"), { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, stagger: 0.06 }, at + 0.12);
+                    { clipPath: "inset(-12% -3% -12% 100%)", x: D(260), opacity: 0, scale: Z(0.5), transformOrigin: "100% 50%" },
+                    { clipPath: "inset(-12% -3% -12% -3%)", x: 0, opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, at + 0.04);
+                /* role titles from the left */
+                tlExp.fromTo($(it, "h3"), { x: D(-130), opacity: 0, scale: Z(0.6), transformOrigin: "0% 50%" }, { x: 0, opacity: 1, scale: 1, duration: 0.35, ease: "power3.out" }, at + 0.14);
+                /* descriptions rise */
+                tlExp.fromTo($(it, "p"), { y: 44, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, at + 0.24);
+            });
+
+            var tlExpLeave = leave(exp);
+            tlExpLeave.to($(exp, ".section-title"), { x: D(-40) }, 0);
+            $$(exp, ".t-in").forEach(function (t, i) {
+                tlExpLeave.to(t, { x: D(i % 2 ? 30 : -30), opacity: 0.6 }, 0);
             });
 
 
-            /* ===== CONTACT: three lines tear in from alternating sides, links rise ===== */
+            /* ===== CONTACT ===== */
 
             var con = sheets[6];
             var tlCon = enter(con);
-            label(tlCon, con);
-            tlCon.fromTo($(con, ".c1 .ln-in"), { xPercent: -70, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.45 }, 0.05);
-            tlCon.fromTo($(con, ".c2 .ln-in"), { xPercent: 70, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.45 }, 0.18);
-            tlCon.fromTo($(con, ".c3 .ln-in"), { yPercent: 110 }, { yPercent: 0, duration: 0.45 }, 0.32);
-            tlCon.fromTo($(con, ".contact-foot p"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.25 }, 0.55);
-            tlCon.fromTo($$(con, ".contact-email"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.1 }, 0.6);
-            tlCon.fromTo($(con, "footer"), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.85);
+            labelIn(tlCon, con, 120);
+            tlCon.fromTo($(con, ".c1 .ln-in"), { xPercent: -105, skewX: 8, scale: Z(0.5), filter: B(12), transformOrigin: "0% 50%" }, { xPercent: 0, skewX: 0, scale: 1, filter: "blur(0px)", duration: 0.55, ease: "power4.out" }, 0.04);
+            tlCon.fromTo($(con, ".c2 .ln-in"), { xPercent: 105, skewX: -8, scale: Z(0.35), filter: B(16), transformOrigin: "100% 50%" }, { xPercent: 0, skewX: 0, scale: 1, filter: "blur(0px)", duration: 0.65, ease: "power4.out" }, 0.2);
+            tlCon.fromTo($(con, ".c3 .ln-in"), { yPercent: 115, rotation: 3, scale: Z(0.6), filter: B(10), transformOrigin: "50% 100%" }, { yPercent: 0, rotation: 0, scale: 1, filter: "blur(0px)", duration: 0.5, ease: "power4.out" }, 0.36);
+            tlCon.fromTo($(con, ".contact-foot p"), { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.25 }, 0.62);
+            $$(con, ".contact-email").forEach(function (a, i) {
+                tlCon.fromTo(a, { opacity: 0, x: D(i % 2 ? 130 : -130), y: 14 }, { opacity: 1, x: 0, y: 0, duration: 0.3 }, 0.68 + i * 0.1);
+            });
+            tlCon.fromTo($(con, "footer"), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 1.0);
 
             ScrollTrigger.refresh();
 
