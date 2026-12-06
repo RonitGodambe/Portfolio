@@ -4,12 +4,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#070707">
+    <meta name="theme-color" content="#000000">
 
     <title>Ronit Godambe — Web Developer</title>
 
     <meta name="description"
         content="Portfolio of Ronit Godambe — Web Developer specializing in modern, responsive and professional websites.">
+
+    <!-- Link preview (WhatsApp, LinkedIn, Facebook, Slack, iMessage, etc.) -->
+    <link rel="canonical" href="https://ronitgodambe.github.io/Portfolio/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ronit Godambe">
+    <meta property="og:title" content="Ronit Godambe — Web Developer">
+    <meta property="og:description"
+        content="Portfolio of Ronit Godambe — Web Developer specializing in modern, responsive and professional websites.">
+    <meta property="og:url" content="https://ronitgodambe.github.io/Portfolio/">
+    <meta property="og:image" content="https://ronitgodambe.github.io/Portfolio/img/ronit-passport.png">
+    <meta property="og:image:alt" content="Ronit Godambe">
+
+    <!-- X / Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Ronit Godambe — Web Developer">
+    <meta name="twitter:description"
+        content="Portfolio of Ronit Godambe — Web Developer specializing in modern, responsive and professional websites.">
+    <meta name="twitter:image" content="https://ronitgodambe.github.io/Portfolio/img/ronit-passport.png">
 
     <link rel="icon" type="image/png" href="img/favicon.png">
 
@@ -32,7 +50,7 @@
         }
 
         html {
-            background: #070707;
+            background: #000;
             overscroll-behavior: none;
             -webkit-text-size-adjust: 100%;
         }
@@ -43,22 +61,11 @@
             -moz-user-select: none;
             -ms-user-select: none;
             user-select: none;
-            background: #070707;
+            background: #000;
             color: #f5f5f5;
             font-family: "Inter", sans-serif;
             line-height: 1.6;
             -webkit-font-smoothing: antialiased;
-        }
-
-        /* fine film grain over everything (static, cheap) */
-        body::after {
-            content: "";
-            position: fixed;
-            inset: 0;
-            z-index: 1500;
-            pointer-events: none;
-            opacity: 0.05;
-            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
         }
 
         a {
@@ -85,23 +92,49 @@
         ========================== */
 
         :root {
-            --max-width: 1320px;
-
             --nav-h: 78px;
-            --pad-x: 25px;
+            --pad-x: clamp(18px, 4vw, 64px);
             --gap-t: clamp(10px, 3vh, 34px);
             --gap-b: clamp(14px, 3.5vh, 40px);
+            --max-width: 1500px;
 
             --fs: clamp(13px, calc(0.5vw + 1.3vh), 16px);
-            --fs-s: calc(var(--fs) - 1.5px);
+            --fs-s: calc(var(--fs) - 1px);
 
-            --stroke: 1.5px;
-            --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+            --display: "Space Grotesk", "Inter", sans-serif;
         }
 
 
         /* =========================
-           NAVIGATION
+           SCROLL PROGRESS LINE
+        ========================== */
+
+        .progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            z-index: 1100;
+            pointer-events: none;
+            background: #fff;
+            transform: scaleX(0);
+            transform-origin: 0 50%;
+            will-change: transform;
+            transition: background-color 0.3s;
+        }
+
+        .progress.on-light {
+            background: #0a0a0a;
+        }
+
+        html.menu-open .progress {
+            background: #fff;
+        }
+
+
+        /* =========================
+           NAVIGATION (floats over the sheets, inverts on light ones)
         ========================== */
 
         nav {
@@ -110,19 +143,19 @@
             left: 0;
             width: 100%;
             z-index: 1000;
-            background: rgba(7, 7, 7, 0.55);
-            -webkit-backdrop-filter: blur(10px);
-            backdrop-filter: blur(10px);
+            pointer-events: none;
         }
 
         .nav-container {
-            max-width: 1400px;
-            margin: auto;
             height: var(--nav-h);
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 0 var(--pad-x);
+        }
+
+        .nav-container>* {
+            pointer-events: auto;
         }
 
         .logo {
@@ -139,118 +172,126 @@
 
         .nav-links {
             display: flex;
-            gap: 34px;
+            gap: clamp(20px, 2.6vw, 38px);
             list-style: none;
         }
 
-        .nav-links a {
-            color: #9a9a9a;
-            font-size: 12px;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
+        .nav-links a,
+        .menu-btn {
+            color: #fff;
             transition: color 0.3s;
+            font-size: 13px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .nav-links a {
+            display: inline-block;
+            transition: transform 0.35s;
         }
 
         .nav-links a:hover {
-            color: #fff;
+            transform: translateY(-2px);
         }
-
-        /* mobile menu button + overlay */
 
         .menu-btn {
             display: none;
-            position: relative;
-            width: 44px;
-            height: 44px;
-            margin-right: -10px;
+            padding: 10px 0 10px 14px;
         }
 
-        .menu-btn span {
-            position: absolute;
-            left: 10px;
-            right: 10px;
-            height: 1.5px;
-            background: #fff;
-            transition: transform 0.45s var(--ease-out), top 0.45s var(--ease-out);
+        nav.on-light .nav-links a,
+        nav.on-light .menu-btn {
+            color: #0a0a0a;
         }
 
-        .menu-btn span:nth-child(1) {
-            top: 18px;
-        }
-
-        .menu-btn span:nth-child(2) {
-            top: 25px;
-        }
-
-        .menu-btn.open span:nth-child(1) {
-            top: 21.5px;
-            transform: rotate(45deg);
-        }
-
-        .menu-btn.open span:nth-child(2) {
-            top: 21.5px;
-            transform: rotate(-45deg);
-        }
-
-        #menu {
-            position: fixed;
-            inset: 0;
-            z-index: 999;
-            background: #070707;
-            display: none;
-            flex-direction: column;
-            justify-content: center;
-            padding: var(--nav-h) var(--pad-x) 28px;
-            clip-path: inset(0 0 100% 0);
-            visibility: hidden;
-            touch-action: none;
-            transition: clip-path 0.65s cubic-bezier(0.77, 0, 0.18, 1), visibility 0s linear 0.65s;
-        }
-
-        #menu.open {
-            clip-path: inset(0 0 0 0);
-            visibility: visible;
-            transition: clip-path 0.65s cubic-bezier(0.77, 0, 0.18, 1), visibility 0s;
-        }
-
-        #menu a {
-            display: flex;
-            align-items: baseline;
-            gap: 14px;
-            font-family: "Space Grotesk", sans-serif;
-            font-size: clamp(34px, 9vh, 68px);
-            font-weight: 600;
-            letter-spacing: -0.045em;
-            line-height: 1.12;
-            color: #f5f5f5;
-        }
-
-        #menu a small {
-            font-family: "Inter", sans-serif;
-            font-size: 11px;
-            letter-spacing: 0.14em;
-            font-weight: 400;
-            color: #666;
-        }
-
-        #menu a:active {
-            color: #8a8a8a;
-        }
-
-        #menu .menu-foot {
-            position: absolute;
-            left: var(--pad-x);
-            right: var(--pad-x);
-            bottom: 24px;
-            font-size: 11px;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: #5a5a5a;
+        html.menu-open nav .menu-btn {
+            color: #fff;
         }
 
 
         /* =========================
-           THE STACK  (bedsheet sheets)
+           MOBILE MENU OVERLAY
+        ========================== */
+
+        .menu {
+            position: fixed;
+            inset: 0;
+            z-index: 900;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: calc(var(--nav-h) + 10px) var(--pad-x) clamp(28px, 7vh, 64px);
+            visibility: hidden;
+            clip-path: inset(0 0 100% 0);
+            transition: clip-path 0.75s cubic-bezier(0.76, 0, 0.24, 1), visibility 0s 0.75s;
+        }
+
+        html.menu-open .menu {
+            visibility: visible;
+            clip-path: inset(0 0 0 0);
+            transition-delay: 0s;
+        }
+
+        .menu ul {
+            list-style: none;
+        }
+
+        .menu li {
+            overflow: hidden;
+            padding: 0.04em 0;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: baseline;
+            gap: 14px;
+            font-family: var(--display);
+            font-weight: 600;
+            font-size: clamp(44px, 14vw, 88px);
+            line-height: 1.04;
+            letter-spacing: -0.04em;
+            color: #fff;
+            transform: translateY(110%);
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .menu a span {
+            font-family: "Inter", sans-serif;
+            font-size: 12px;
+            letter-spacing: 0.1em;
+            font-weight: 500;
+            color: #777;
+        }
+
+        html.menu-open .menu a {
+            transform: none;
+        }
+
+        html.menu-open .menu li:nth-child(1) a {
+            transition-delay: 0.25s;
+        }
+
+        html.menu-open .menu li:nth-child(2) a {
+            transition-delay: 0.31s;
+        }
+
+        html.menu-open .menu li:nth-child(3) a {
+            transition-delay: 0.37s;
+        }
+
+        html.menu-open .menu li:nth-child(4) a {
+            transition-delay: 0.43s;
+        }
+
+        html.menu-open .menu li:nth-child(5) a {
+            transition-delay: 0.49s;
+        }
+
+
+        /* =========================
+           THE STACK  (bedsheet sheets)  — ENGINE, unchanged
            Default = CSS sticky fallback (same geometry as the GSAP pin).
            With GSAP loaded, html.gsap-on switches sheets to relative and
            ScrollTrigger pins them (pin:true, pinSpacing:false).
@@ -261,43 +302,18 @@
         }
 
         .sheet {
+            --bg: #000;
             --fg: #f5f5f5;
-            --mu: #8f8f8f;
-            --dim: #5f5f5f;
-            --ln: rgba(255, 255, 255, 0.16);
+            --mut: #8c8c8c;
             position: sticky;
             top: 0;
             z-index: var(--i, 1);
             height: 100vh;
             height: 100svh;
             overflow: hidden;
-            background: #070707;
+            background: var(--bg);
             color: var(--fg);
-            box-shadow: 0 -30px 70px -10px rgba(0, 0, 0, 0.85);
-        }
-
-        #about {
-            background: #111111;
-        }
-
-        #skills {
-            background: #181818;
-        }
-
-        #experience {
-            background: #0b0b0b;
-        }
-
-        .sheet.contact {
-            background: #050505;
-        }
-
-        .sheet.light {
-            --fg: #0a0a0a;
-            --mu: #4f4f4f;
-            --dim: #7d7d7d;
-            --ln: rgba(0, 0, 0, 0.2);
-            background: #e9e9e9;
+            box-shadow: 0 -24px 60px -18px rgba(0, 0, 0, 0.75);
         }
 
         .sheet:first-child {
@@ -310,6 +326,26 @@
 
         html.gsap-on .sheet {
             position: relative;
+        }
+
+        #about {
+            --bg: #0d0d0d;
+        }
+
+        #services {
+            --bg: #e9e9e9;
+            --fg: #0a0a0a;
+            --mut: #505050;
+        }
+
+        #skills {
+            --bg: #151515;
+        }
+
+        #contact {
+            --bg: #f2f2f2;
+            --fg: #0a0a0a;
+            --mut: #505050;
         }
 
         .stage {
@@ -341,28 +377,36 @@
         ========================== */
 
         .section-label {
-            color: var(--dim);
+            color: var(--mut);
             text-transform: uppercase;
-            letter-spacing: 0.24em;
+            letter-spacing: 0.26em;
             font-size: 11px;
-            margin-bottom: clamp(8px, 1.6vh, 16px);
+            font-weight: 500;
+            margin-bottom: clamp(6px, 1.4vh, 14px);
         }
 
-        .section-title {
-            font-family: "Space Grotesk", sans-serif;
-            font-size: clamp(28px, min(9vw, 7.5vh), 64px);
-            line-height: 1.02;
-            letter-spacing: -0.04em;
+        .sub-title {
+            font-family: var(--display);
             font-weight: 600;
-            margin-bottom: clamp(16px, 4.5vh, 44px);
+            font-size: clamp(26px, min(5vw, 6.6vh), 68px);
+            line-height: 1;
+            letter-spacing: -0.04em;
         }
 
-        /* masked line reveal: .ln clips, .ln-in is what moves */
+        .head {
+            margin-bottom: clamp(14px, 3.6vh, 40px);
+        }
+
+        .head.r {
+            text-align: right;
+        }
+
+        /* masked line: text slides up from behind an invisible edge */
         .ln {
             display: block;
             overflow: hidden;
-            padding-bottom: 0.14em;
-            margin-bottom: -0.14em;
+            padding: 0.12em 0.04em 0.16em;
+            margin: -0.12em -0.04em -0.16em;
         }
 
         .ln-in {
@@ -371,7 +415,7 @@
 
         .outline {
             color: transparent;
-            -webkit-text-stroke: var(--stroke) var(--fg);
+            -webkit-text-stroke: 1.5px var(--fg);
         }
 
 
@@ -379,46 +423,46 @@
            HERO
         ========================== */
 
-        .hero-content {
+        .hero .inner {
             position: relative;
-            max-width: 1440px;
-            min-height: calc(100vh - var(--nav-h) - var(--gap-t) - var(--gap-b) - 2px);
-            min-height: calc(100svh - var(--nav-h) - var(--gap-t) - var(--gap-b) - 2px);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
+            max-width: none;
+            height: calc(100vh - var(--nav-h) - var(--gap-t) - var(--gap-b) - 2px);
+            height: calc(100svh - var(--nav-h) - var(--gap-t) - var(--gap-b) - 2px);
+            --g: min(16.4vw, 22vh);
         }
 
         .hero-bg {
             position: absolute;
-            left: -3%;
-            top: 14%;
-            z-index: 0;
-            font-family: "Space Grotesk", sans-serif;
-            font-weight: 700;
-            font-size: min(46vw, 58vh);
-            line-height: 0.8;
-            letter-spacing: -0.06em;
-            white-space: nowrap;
-            color: transparent;
-            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.09);
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
             pointer-events: none;
+        }
+
+        .hero-bg span {
+            display: block;
+            font-family: var(--display);
+            font-weight: 700;
+            font-size: min(46vw, 88vh);
+            line-height: 0.7;
+            letter-spacing: -0.07em;
+            color: transparent;
+            -webkit-text-stroke: 1px #262626;
+            margin-right: -3vw;
+            white-space: nowrap;
         }
 
         .portrait {
             position: absolute;
             z-index: 1;
-            right: 2%;
-            top: 8%;
-            bottom: 4%;
-            width: clamp(200px, 33%, 470px);
+            right: 9vw;
+            top: 2%;
+            height: 84%;
+            aspect-ratio: 3 / 4;
+            max-width: 52vw;
             overflow: hidden;
             background: #111;
-        }
-
-        .portrait-in {
-            position: absolute;
-            inset: 0;
         }
 
         .profile-photo {
@@ -426,114 +470,118 @@
             height: 100%;
             object-fit: cover;
             object-position: center top;
-            filter: grayscale(1) contrast(1.08) brightness(0.92);
+            filter: grayscale(1) contrast(1.08);
         }
 
-        .hero-meta {
-            position: relative;
-            z-index: 3;
-            display: flex;
-            justify-content: space-between;
-            font-size: 11px;
-            letter-spacing: 0.24em;
-            text-transform: uppercase;
-            color: #8a8a8a;
-        }
-
-        .hero-name {
-            position: relative;
+        .hero-top {
+            position: absolute;
             z-index: 2;
-            mix-blend-mode: difference;
-            color: #fff;
-            font-family: "Space Grotesk", sans-serif;
-            font-weight: 700;
-            font-size: min(17.6vw, 24vh);
-            line-height: 0.86;
-            letter-spacing: -0.05em;
-            text-transform: uppercase;
-            margin-left: -0.04em;
-        }
-
-        .hero-name .ln {
-            padding-bottom: 0.06em;
-            margin-bottom: -0.06em;
-        }
-
-        .hero-foot {
-            position: relative;
-            z-index: 3;
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            align-items: end;
-            gap: 20px;
+            left: 0;
+            top: 0;
+            width: min(30ch, 34vw);
         }
 
         .hero-role {
-            font-family: "Space Grotesk", sans-serif;
-            font-weight: 600;
-            font-size: clamp(18px, 3.2vh, 30px);
-            letter-spacing: -0.02em;
+            font-size: 12px;
+            letter-spacing: 0.26em;
+            text-transform: uppercase;
+            font-weight: 500;
             color: #fff;
-            margin-bottom: 8px;
+            margin-bottom: clamp(8px, 1.6vh, 16px);
         }
 
         .hero-description {
-            max-width: 430px;
-            color: #9a9a9a;
-            font-size: var(--fs);
+            color: #a3a3a3;
+            font-size: calc(var(--fs) + 1px);
+            line-height: 1.55;
         }
 
         .hero-buttons {
             margin-top: clamp(14px, 3vh, 28px);
             display: flex;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
         }
 
         .button {
-            padding: 11px 22px;
-            border: 1px solid #3a3a3a;
+            padding: 11px 20px;
             font-size: 13px;
-            letter-spacing: 0.06em;
-            transition: background 0.35s, color 0.35s, border-color 0.35s;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            background: transparent;
+            color: #fff;
+            box-shadow: inset 0 0 0 1px #4a4a4a;
+            transition: background 0.35s, color 0.35s, box-shadow 0.35s;
         }
 
         .button.primary {
             background: #fff;
             color: #000;
-            border-color: #fff;
+            box-shadow: none;
         }
 
         .button:hover {
-            border-color: #fff;
+            background: #fff;
+            color: #000;
         }
 
         .button.primary:hover {
             background: #cfcfcf;
-            border-color: #cfcfcf;
         }
 
-        .scroll-ind {
+        .hero-name {
+            position: absolute;
+            z-index: 3;
+            left: 0;
+            right: 0;
+            bottom: -1%;
+            font-family: var(--display);
+            font-weight: 700;
+            font-size: var(--g);
+            line-height: 0.82;
+            letter-spacing: -0.05em;
+            text-transform: uppercase;
+            color: #fff;
+            mix-blend-mode: difference;
+        }
+
+        .hero-name .ln:first-child {
+            font-size: 1.7em;
+        }
+
+        .hero-name .ln:last-child {
+            text-align: right;
+        }
+
+        .scroll-cue {
+            position: absolute;
+            z-index: 2;
+            right: 0;
+            top: 4%;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 10px;
+            gap: 14px;
+            color: #9a9a9a;
             font-size: 10px;
             letter-spacing: 0.3em;
             text-transform: uppercase;
-            color: #9a9a9a;
         }
 
-        .scroll-ind i {
+        .scroll-cue span {
+            writing-mode: vertical-rl;
+        }
+
+        .scroll-cue i {
             position: relative;
             display: block;
             width: 1px;
-            height: clamp(36px, 8vh, 72px);
-            background: rgba(255, 255, 255, 0.22);
+            height: clamp(44px, 10vh, 96px);
+            background: #3a3a3a;
             overflow: hidden;
         }
 
-        .scroll-ind i::after {
+        .scroll-cue i::after {
             content: "";
             position: absolute;
             left: 0;
@@ -541,12 +589,12 @@
             width: 100%;
             height: 45%;
             background: #fff;
-            animation: drop 1.9s cubic-bezier(0.7, 0, 0.3, 1) infinite;
+            animation: cue 2.2s cubic-bezier(0.7, 0, 0.3, 1) infinite;
         }
 
-        @keyframes drop {
+        @keyframes cue {
             0% {
-                transform: translateY(-100%);
+                transform: translateY(-110%);
             }
 
             100% {
@@ -556,34 +604,73 @@
 
 
         /* =========================
-           ABOUT
+           ABOUT  (asymmetric editorial)
         ========================== */
 
+        .about-wrap {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            column-gap: clamp(12px, 2vw, 28px);
+            row-gap: clamp(14px, 3.2vh, 36px);
+        }
+
+        .about-head {
+            grid-column: 1 / -1;
+        }
+
         .about-title {
-            font-size: min(11.5vw, 15vh);
+            font-family: var(--display);
+            font-weight: 600;
+            font-size: min(10.4vw, 13.6vh);
             line-height: 0.9;
             letter-spacing: -0.055em;
-            font-weight: 600;
-            margin-bottom: clamp(18px, 5vh, 54px);
         }
 
-        .about-title .l2 {
-            padding-left: 0.9em;
+        .about-title .ln:nth-child(2) {
+            margin-left: calc(1.5em - 0.04em);
         }
 
-        .about-grid {
+        .about-title .ln:nth-child(3) {
+            margin-left: calc(0.45em - 0.04em);
+        }
+
+        .about-info {
+            grid-column: 1 / 6;
+            align-self: end;
             display: grid;
-            grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-            gap: clamp(24px, 6vw, 90px);
-            align-items: end;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(12px, 2.6vh, 26px) clamp(16px, 2vw, 28px);
+        }
+
+        .info-box:nth-child(even) {
+            margin-top: clamp(10px, 3.4vh, 34px);
+        }
+
+        .info-box strong {
+            display: block;
+            font-size: 10px;
+            color: var(--mut);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+            font-weight: 500;
+        }
+
+        .info-box span {
+            display: block;
+            font-family: var(--display);
+            font-size: clamp(17px, min(2.2vw, 3.4vh), 32px);
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            font-weight: 500;
+            color: #fff;
         }
 
         .about-text {
-            order: 2;
-            color: #d9d9d9;
-            font-size: clamp(15px, calc(0.9vw + 1.3vh), 21px);
+            grid-column: 7 / 13;
+            color: #a9a9a9;
+            font-size: calc(var(--fs) + 2px);
             line-height: 1.55;
-            letter-spacing: -0.01em;
         }
 
         .about-text p {
@@ -596,131 +683,247 @@
 
         .about-text p:first-child {
             color: #fff;
-            font-family: "Space Grotesk", sans-serif;
             font-size: 1.22em;
-            line-height: 1.3;
-            letter-spacing: -0.025em;
+            letter-spacing: -0.015em;
         }
 
         .about-text .w {
             display: inline-block;
         }
 
-        .about-info {
-            order: 1;
-            display: flex;
-            flex-direction: column;
-            gap: clamp(10px, 2.6vh, 24px);
-        }
-
-        .info-box:nth-child(2) {
-            padding-left: 8%;
-        }
-
-        .info-box:nth-child(3) {
-            padding-left: 16%;
-        }
-
-        .info-box:nth-child(4) {
-            padding-left: 24%;
-        }
-
-        .info-box strong {
-            display: block;
-            font-size: 10px;
-            color: #6c6c6c;
-            margin-bottom: 2px;
-            text-transform: uppercase;
-            letter-spacing: 0.2em;
-            font-weight: 500;
-        }
-
-        .info-box span {
-            font-family: "Space Grotesk", sans-serif;
-            font-size: clamp(18px, 3.2vh, 30px);
-            letter-spacing: -0.03em;
-            color: #fff;
-        }
-
 
         /* =========================
-           PROJECTS
+           PROJECTS  (the showcase)
         ========================== */
 
-        #projects .section-title {
-            font-size: clamp(26px, min(6.4vw, 6.4vh), 58px);
-            margin-bottom: clamp(8px, 2vh, 22px);
-        }
-
         .projects {
-            display: flex;
-            flex-direction: column;
-            gap: clamp(8px, 1.8vh, 20px);
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr 1fr;
+            column-gap: clamp(18px, 3.4vw, 52px);
+            align-items: start;
         }
 
-        .project {
+        .pj2 {
+            margin-top: clamp(0px, 7vh, 70px);
+        }
+
+        .pj3 {
+            margin-top: clamp(0px, 2.6vh, 28px);
+        }
+
+        .pj1 {
+            --ah: 26vh;
+            --pbg: #1b1b1b;
+        }
+
+        .pj2 {
+            --ah: 34vh;
+            --pbg: #ececec;
+        }
+
+        .pj3 {
+            --ah: 21vh;
+            --pbg: #2b2b2b;
+        }
+
+        .pj-visual {
             position: relative;
+            overflow: hidden;
+            height: var(--ah);
+        }
+
+        .pj-art {
+            position: absolute;
+            inset: 0;
+            background: var(--pbg);
+            transition: filter 0.6s;
+        }
+
+        .pj1 .pj-art {
+            clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%);
+        }
+
+        .pj2 .pj-art {
+            border-radius: 999px 999px 0 0;
+        }
+
+        .pj3 .pj-art {
+            border-radius: 0 0 38% 0;
+        }
+
+        .project:hover .pj-art {
+            filter: invert(1);
+        }
+
+        .pj-art-in {
+            position: absolute;
+            inset: 0;
+            transform-origin: 50% 100%;
+        }
+
+        /* 01 — skyline of bars */
+        .a1 {
             display: flex;
-            align-items: stretch;
-            gap: clamp(14px, 3vw, 44px);
+            align-items: flex-end;
+            gap: 3%;
+            padding: 0 6% 0 46%;
         }
 
-        .project:nth-child(2) {
-            flex-direction: row-reverse;
-        }
-
-        .project:nth-child(3) {
-            margin-left: clamp(0px, 7vw, 110px);
-        }
-
-        .p-num {
-            flex: 0 0 auto;
-            align-self: center;
-            font-family: "Space Grotesk", sans-serif;
-            font-weight: 700;
-            font-size: clamp(64px, min(13vw, 17vh), 170px);
-            line-height: 0.8;
-            letter-spacing: -0.06em;
-            color: transparent;
-            -webkit-text-stroke: var(--stroke) rgba(255, 255, 255, 0.55);
-            transition: color 0.5s, -webkit-text-stroke-color 0.5s;
-        }
-
-        .p-main {
+        .a1 b {
+            display: block;
             flex: 1;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            gap: 8px;
+            background: #5c5c5c;
         }
 
-        .p-top {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: 12px;
+        .a1 b:nth-child(1) {
+            height: 42%;
+        }
+
+        .a1 b:nth-child(2) {
+            height: 74%;
+            background: #f5f5f5;
+        }
+
+        .a1 b:nth-child(3) {
+            height: 56%;
+            background: #8a8a8a;
+        }
+
+        .a1 b:nth-child(4) {
+            height: 92%;
+            background: #c9c9c9;
+        }
+
+        .a1 b:nth-child(5) {
+            height: 64%;
+            background: #4a4a4a;
+        }
+
+        .a1 b:nth-child(6) {
+            height: 36%;
+            background: #9d9d9d;
+        }
+
+        /* 02 — circle, square, dot */
+        .a2 .c {
+            position: absolute;
+            width: 64%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: #0a0a0a;
+            right: -34%;
+            top: 8%;
+        }
+
+        .a2 .s {
+            position: absolute;
+            width: 30%;
+            aspect-ratio: 1;
+            background: #8e8e8e;
+            right: 14%;
+            bottom: 8%;
+        }
+
+        .a2 .d {
+            position: absolute;
+            width: 9%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: #0a0a0a;
+            right: 40%;
+            top: 12%;
+        }
+
+        /* 03 — rings + play */
+        .a3 .r {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            margin: 0;
+        }
+
+        .a3 .r1 {
+            height: 150%;
+            margin: -75% 0 0 -75%;
+            background: #353535;
+        }
+
+        .a3 .r2 {
+            height: 104%;
+            margin: -52% 0 0 -52%;
+            background: #555;
+        }
+
+        .a3 .r3 {
+            height: 62%;
+            margin: -31% 0 0 -31%;
+            background: #f5f5f5;
+        }
+
+        .a3 .p {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            height: 24%;
+            aspect-ratio: 0.9;
+            margin: -12% 0 0 -9%;
+            background: #000;
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
+        }
+
+        .pj-big {
+            position: absolute;
+            left: 4%;
+            bottom: -0.17em;
+            z-index: 1;
+            font-family: var(--display);
+            font-weight: 700;
+            font-size: calc(var(--ah) * 0.92);
+            line-height: 0.8;
+            letter-spacing: -0.07em;
+            color: #fff;
+            mix-blend-mode: difference;
+            pointer-events: none;
         }
 
         .project-number {
-            color: #6a6a6a;
-            font-size: 11px;
-            letter-spacing: 0.18em;
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            z-index: 2;
+            font-size: 10px;
+            letter-spacing: 0.24em;
+            font-weight: 500;
+            color: #fff;
+            mix-blend-mode: difference;
+        }
+
+        .pj-info {
+            padding-top: clamp(10px, 2vh, 20px);
         }
 
         .project h3 {
-            font-family: "Space Grotesk", sans-serif;
-            font-size: clamp(22px, min(4.2vw, 5.6vh), 56px);
+            font-family: var(--display);
+            font-size: clamp(22px, min(3.1vw, 4.6vh), 46px);
             line-height: 1.02;
             font-weight: 600;
-            letter-spacing: -0.045em;
-            transition: transform 0.6s var(--ease-out);
+            letter-spacing: -0.04em;
         }
 
-        .p-main p {
-            color: #8f8f8f;
+        .project>.pj-info>p {
+            color: var(--mut);
             font-size: var(--fs-s);
-            max-width: 560px;
+            margin: clamp(6px, 1.2vh, 12px) 0 clamp(8px, 1.6vh, 16px);
+            max-width: 46ch;
+        }
+
+        .project-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: clamp(8px, 1.4vh, 12px);
         }
 
         .project-tech {
@@ -730,494 +933,295 @@
         }
 
         .tech {
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            padding: 2px 9px;
-            border-radius: 99px;
-            color: #9a9a9a;
+            background: #1c1c1c;
+            padding: 3px 8px;
+            color: #a5a5a5;
             font-size: 11px;
         }
 
         .project-link {
             font-size: 13px;
-            border-bottom: 1px solid #666;
-            padding-bottom: 1px;
-            white-space: nowrap;
-            transition: border-color 0.3s, color 0.3s;
+            font-weight: 500;
+            padding-bottom: 2px;
+            background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+            transition: background-size 0.4s, letter-spacing 0.4s;
         }
 
         .project-link:hover {
-            border-color: #fff;
-        }
-
-        /* abstract CSS compositions (not screenshots) */
-
-        .p-visual {
-            position: relative;
-            flex: 0 0 34%;
-            min-height: clamp(110px, 19vh, 200px);
-            overflow: hidden;
-            background: #151515;
-            transition: flex-basis 0.7s var(--ease-out);
-        }
-
-        /* v1: skyline of blocks */
-        .v1 {
-            display: flex;
-            align-items: flex-end;
-            gap: 4%;
-            padding: 0 8%;
-        }
-
-        .v1 .b {
-            flex: 1;
-            background: #2c2c2c;
-            transform-origin: 50% 100%;
-            transition: background 0.5s;
-        }
-
-        .v1 .b:nth-child(1) {
-            height: 42%;
-        }
-
-        .v1 .b:nth-child(2) {
-            height: 76%;
-            transition-delay: 0.04s;
-        }
-
-        .v1 .b:nth-child(3) {
-            height: 56%;
-            background: #4a4a4a;
-            transition-delay: 0.08s;
-        }
-
-        .v1 .b:nth-child(4) {
-            height: 92%;
-            background: #f2f2f2;
-            transition-delay: 0.12s;
-        }
-
-        .v1 .b:nth-child(5) {
-            height: 64%;
-            transition-delay: 0.16s;
-        }
-
-        /* v2: type + circle on light field */
-        .v2 {
-            background: #ececec;
-        }
-
-        .v2 .aa {
-            position: absolute;
-            left: -2%;
-            bottom: -14%;
-            font-family: "Space Grotesk", sans-serif;
-            font-weight: 700;
-            font-size: clamp(110px, 24vh, 220px);
-            line-height: 1;
-            letter-spacing: -0.07em;
-            color: #0b0b0b;
-            -webkit-text-stroke: 1.5px #0b0b0b;
-            transition: color 0.5s;
-        }
-
-        .v2 .ring {
-            position: absolute;
-            right: -14%;
-            top: -26%;
-            width: 66%;
-            aspect-ratio: 1;
-            border-radius: 50%;
-            border: 1.5px solid #0b0b0b;
-            transition: background 0.5s;
-        }
-
-        .v2 .dash {
-            position: absolute;
-            right: 12%;
-            bottom: 14%;
-            width: 22%;
-            height: 8px;
-            background: #0b0b0b;
-        }
-
-        /* v3: stacked frames + play */
-        .v3 {
-            background: #101010;
-        }
-
-        .v3 .card {
-            position: absolute;
-            width: 46%;
-            height: 54%;
-            transition: left 0.6s var(--ease-out), top 0.6s var(--ease-out);
-        }
-
-        .v3 .c1 {
-            left: 12%;
-            top: 24%;
-            background: #1f1f1f;
-        }
-
-        .v3 .c2 {
-            left: 24%;
-            top: 15%;
-            border: 1px solid #6a6a6a;
-        }
-
-        .v3 .c3 {
-            left: 36%;
-            top: 30%;
-            background: #f2f2f2;
-        }
-
-        .v3 .play {
-            position: absolute;
-            left: 56%;
-            top: 57%;
-            margin-top: -11px;
-            border-left: 18px solid #0b0b0b;
-            border-top: 11px solid transparent;
-            border-bottom: 11px solid transparent;
-            transition: left 0.6s var(--ease-out);
-        }
-
-        @media (hover: hover) {
-            .project:hover .p-visual {
-                flex-basis: 46%;
-            }
-
-            .project:hover h3 {
-                transform: translateX(10px);
-            }
-
-            .project:hover .p-num {
-                color: #fff;
-                -webkit-text-stroke-color: #fff;
-            }
-
-            .project:hover .v1 .b {
-                background: #bdbdbd;
-            }
-
-            .project:hover .v1 .b:nth-child(4) {
-                background: #fff;
-            }
-
-            .project:hover .v2 .ring {
-                background: #0b0b0b;
-            }
-
-            .project:hover .v2 .aa {
-                color: transparent;
-            }
-
-            .project:hover .v3 .c1 {
-                left: 6%;
-            }
-
-            .project:hover .v3 .c2 {
-                top: 6%;
-            }
-
-            .project:hover .v3 .c3 {
-                left: 46%;
-            }
-
-            .project:hover .v3 .play {
-                left: 66%;
-            }
+            background-size: 30% 1px;
+            letter-spacing: 0.06em;
         }
 
 
         /* =========================
-           SERVICES  (light sheet)
+           SERVICES  (staircase, oversized numerals)
         ========================== */
 
         .services {
             display: flex;
             flex-direction: column;
-            gap: clamp(14px, 3.4vh, 38px);
+            gap: clamp(10px, 2.6vh, 28px);
         }
 
         .service {
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr);
-            column-gap: clamp(14px, 3vw, 48px);
-            align-items: start;
+            display: flex;
+            align-items: flex-end;
+            gap: clamp(14px, 2.6vw, 40px);
         }
 
-        .service:nth-child(2) {
-            margin-left: clamp(0px, 9vw, 150px);
+        .s2 {
+            margin-left: 12vw;
         }
 
-        .service:nth-child(3) {
-            margin-left: clamp(0px, 18vw, 300px);
+        .s3 {
+            margin-left: 24vw;
         }
 
         .service-number {
-            font-family: "Space Grotesk", sans-serif;
+            flex: none;
+            font-family: var(--display);
             font-weight: 700;
-            font-size: clamp(54px, min(11vw, 14vh), 150px);
+            font-size: min(22vh, 15vw);
             line-height: 0.8;
-            letter-spacing: -0.06em;
+            letter-spacing: -0.07em;
             color: transparent;
-            -webkit-text-stroke: var(--stroke) var(--fg);
+            -webkit-text-stroke: 1.5px var(--fg);
+            padding: 0.06em 0.06em 0.04em;
         }
 
         .service h3 {
-            font-family: "Space Grotesk", sans-serif;
-            font-size: clamp(24px, min(7vw, 8.4vh), 84px);
-            line-height: 0.95;
-            letter-spacing: -0.05em;
+            font-family: var(--display);
+            font-size: clamp(26px, min(4.6vw, 8vh), 74px);
+            line-height: 1;
             font-weight: 600;
+            letter-spacing: -0.045em;
         }
 
         .service p {
-            margin-top: 10px;
-            max-width: 480px;
-            color: var(--mu);
-            font-size: var(--fs-s);
-        }
-
-        #services .section-title {
-            letter-spacing: -0.05em;
+            color: var(--mut);
+            font-size: var(--fs);
+            max-width: 44ch;
+            margin-top: clamp(6px, 1.2vh, 12px);
         }
 
 
         /* =========================
-           SKILLS
+           SKILLS  (typography as the design)
         ========================== */
 
-        .skills {
-            counter-reset: sk;
+        .sk-cloud {
             display: flex;
             flex-direction: column;
-            gap: clamp(2px, 1vh, 12px);
+            gap: clamp(2px, 0.8vh, 10px);
         }
 
-        .skill-row {
+        .sk-row {
             display: flex;
             flex-wrap: wrap;
             align-items: baseline;
-            column-gap: 0.45em;
+            column-gap: clamp(14px, 2.6vw, 40px);
         }
 
-        .skill-row.r1 {
-            justify-content: space-between;
+        .sk-row.r2 {
+            padding-left: 8vw;
         }
 
-        .skill-row.r3 {
-            justify-content: space-between;
-            padding-left: clamp(0px, 10vw, 150px);
+        .sk-row.r3 {
+            justify-content: flex-end;
         }
 
-        .skill-row.r4 {
-            justify-content: space-between;
+        .sk-row.r4 {
+            padding-left: 20vw;
+        }
+
+        .sk-row.r5 {
+            justify-content: flex-end;
+            padding-right: 6vw;
         }
 
         .skill {
-            counter-increment: sk;
-            font-family: "Space Grotesk", sans-serif;
-            font-weight: 600;
+            font-family: var(--display);
+            font-weight: 700;
+            line-height: 0.9;
             letter-spacing: -0.05em;
-            line-height: 0.95;
+            white-space: nowrap;
             color: var(--fg);
+            padding: 0.08em 0.05em 0.22em;
+            margin: -0.08em -0.05em -0.22em;
+            transition: color 0.45s;
         }
 
-        .skill::before {
-            content: counter(sk, decimal-leading-zero);
-            font-family: "Inter", sans-serif;
-            font-weight: 500;
-            font-size: 11px;
-            letter-spacing: 0.14em;
-            color: var(--dim);
-            vertical-align: top;
-            margin-right: 6px;
-            line-height: 1.6;
-        }
-
-        .s-xxl {
-            font-size: min(15vw, 20vh);
-        }
-
-        .s-xl {
+        .skill.xxl {
             font-size: min(15vw, 17vh);
         }
 
-        .s-l {
-            font-size: min(10vw, 12vh);
+        .skill.lg {
+            font-size: min(9.6vw, 11vh);
+            white-space: normal;
         }
 
-        .s-m {
-            font-size: min(7vw, 8.5vh);
+        .skill.md {
+            font-size: min(6.2vw, 7.4vh);
         }
 
-        .s-s {
-            font-size: min(6.5vw, 7vh);
+        .skill.sm {
+            font-size: min(4.4vw, 5vh);
         }
 
-        .skill.outline {
+        .skill.o {
             color: transparent;
-            -webkit-text-stroke: var(--stroke) var(--fg);
+            -webkit-text-stroke: 1.5px var(--fg);
+        }
+
+        .skill.o:hover {
+            color: var(--fg);
         }
 
 
         /* =========================
-           EXPERIENCE
+           EXPERIENCE  (axis timeline, giant dates)
         ========================== */
 
         .timeline {
             position: relative;
-            padding-left: clamp(22px, 4vw, 56px);
         }
 
         .timeline-line {
             position: absolute;
-            left: 0;
+            left: 44%;
             top: 6px;
             bottom: 6px;
             width: 1px;
-            background: #5a5a5a;
-            transform-origin: 50% 0;
+            background: #fff;
         }
 
         .timeline-item {
             position: relative;
-            padding-bottom: clamp(14px, 4vh, 40px);
+            display: grid;
+            grid-template-columns: 44% 1fr;
+            align-items: center;
+            padding-bottom: clamp(12px, 3.4vh, 34px);
         }
 
         .timeline-item:last-child {
             padding-bottom: 0;
         }
 
-        .t-dot {
+        .timeline-dot {
             position: absolute;
-            left: calc(-1 * clamp(22px, 4vw, 56px) - 3.5px);
-            top: clamp(10px, 2.4vh, 24px);
-            width: 8px;
-            height: 8px;
+            left: 44%;
+            top: 50%;
+            width: 11px;
+            height: 11px;
+            margin: -5.5px 0 0 -5.5px;
             border-radius: 50%;
             background: #fff;
         }
 
-        .t-in {
-            display: grid;
-            grid-template-columns: 1fr;
-            row-gap: 4px;
-        }
-
-        .timeline-item:nth-child(3) .t-in {
-            margin-left: clamp(0px, 5vw, 80px);
-        }
-
-        .timeline-item:nth-child(4) .t-in {
-            margin-left: clamp(0px, 10vw, 160px);
-        }
-
         .timeline-date {
-            font-family: "Space Grotesk", sans-serif;
+            justify-self: end;
+            text-align: right;
+            padding: 0.05em 3vw 0.05em 0.05em;
+            font-family: var(--display);
             font-weight: 700;
-            font-size: clamp(34px, min(8.5vw, 13vh), 130px);
-            line-height: 0.9;
+            font-size: min(8.4vw, 12.2vh);
+            line-height: 0.85;
             letter-spacing: -0.06em;
-            color: transparent;
-            -webkit-text-stroke: var(--stroke) rgba(255, 255, 255, 0.7);
         }
 
-        .timeline-item:nth-child(2) .timeline-date {
-            color: #fff;
-            -webkit-text-stroke: 0;
+        .timeline-item:not(:first-child) .timeline-date {
+            color: transparent;
+            -webkit-text-stroke: 1.5px #fff;
+        }
+
+        .tl-body {
+            padding-left: 3vw;
+            max-width: 52ch;
         }
 
         .timeline h3 {
-            font-family: "Space Grotesk", sans-serif;
-            font-size: clamp(19px, 3.2vh, 28px);
-            letter-spacing: -0.03em;
+            font-family: var(--display);
+            font-size: clamp(19px, min(2.4vw, 3.8vh), 36px);
+            letter-spacing: -0.035em;
             font-weight: 600;
+            line-height: 1.05;
         }
 
         .timeline p {
-            color: #8f8f8f;
+            color: var(--mut);
             font-size: var(--fs-s);
-            max-width: 520px;
+            margin-top: 6px;
         }
 
 
         /* =========================
-           CONTACT
+           CONTACT  (dramatic ending)
         ========================== */
 
         .contact .stage {
-            padding-bottom: calc(var(--gap-b) + 70px);
+            padding-bottom: calc(var(--gap-b) + 66px);
         }
 
-        .contact-inner {
-            max-width: 1440px;
-        }
-
-        .contact h2 {
-            font-family: "Space Grotesk", sans-serif;
-            font-size: min(15.4vw, 22vh);
-            line-height: 0.86;
-            letter-spacing: -0.055em;
+        .c-title {
+            font-family: var(--display);
             font-weight: 700;
-            text-transform: uppercase;
-            margin: 0 0 clamp(14px, 3.4vh, 34px) -0.04em;
+            letter-spacing: -0.065em;
+            line-height: 0.88;
+            margin: clamp(2px, 1vh, 10px) 0 0;
         }
 
-        .contact h2 .ln {
-            padding-bottom: 0.06em;
-            margin-bottom: -0.06em;
+        .c-title .c1 {
+            display: inline-block;
+            font-size: min(12.8vw, 20vh);
+            margin-right: 0.2em;
         }
 
-        .contact h2 .c2 {
-            text-align: right;
+        .c-title .c2 {
+            display: block;
+            font-size: min(15.4vw, 23vh);
         }
 
-        .contact-foot {
+        .contact-bottom {
             display: flex;
             justify-content: space-between;
             align-items: flex-end;
-            gap: 24px 40px;
-            flex-wrap: wrap;
+            gap: 24px;
+            margin-top: clamp(22px, 5vh, 56px);
         }
 
-        .contact-foot p {
-            color: #8f8f8f;
-            font-size: var(--fs);
-            max-width: 280px;
+        .contact-bottom p {
+            color: var(--mut);
+            font-size: calc(var(--fs) + 1px);
+            max-width: 34ch;
         }
 
         .contact-links {
             display: flex;
-            flex-wrap: wrap;
-            justify-content: flex-end;
-            gap: 10px clamp(18px, 3vw, 44px);
+            flex-direction: column;
+            align-items: flex-end;
+            gap: clamp(4px, 1.2vh, 12px);
         }
 
         .contact-email {
-            position: relative;
-            font-family: "Space Grotesk", sans-serif;
-            font-size: clamp(17px, 2.8vh, 26px);
-            letter-spacing: -0.02em;
-            padding-bottom: 4px;
+            display: inline-flex;
+            align-items: baseline;
+            gap: 0.4em;
+            font-family: var(--display);
+            font-weight: 600;
+            font-size: clamp(20px, min(3.2vw, 4.6vh), 44px);
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            padding: 0.04em 0.05em 0.2em;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .contact-email::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 1px;
-            background: #fff;
-            transform: scaleX(0.25);
-            transform-origin: 0 50%;
-            transition: transform 0.5s var(--ease-out);
+            content: "↗";
+            font-size: 0.6em;
         }
 
-        .contact-email:hover::after {
-            transform: scaleX(1);
+        .contact-email:hover {
+            transform: translateX(-10px);
         }
 
         footer {
@@ -1226,9 +1230,9 @@
             right: 0;
             bottom: 0;
             z-index: 2;
-            padding: clamp(10px, 2vh, 20px) 18px;
-            text-align: center;
-            color: #5a5a5a;
+            padding: clamp(10px, 2vh, 20px) var(--pad-x);
+            text-align: left;
+            color: var(--mut);
             font-size: 12px;
         }
 
@@ -1245,170 +1249,280 @@
             .menu-btn {
                 display: block;
             }
-
-            #menu {
-                display: flex;
-            }
-
-            .about-grid {
-                grid-template-columns: 1fr;
-                gap: clamp(16px, 3vh, 28px);
-                align-items: start;
-            }
-
-            .about-text {
-                order: 1;
-            }
-
-            .about-info {
-                order: 2;
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 14px 20px;
-            }
-
-            .info-box:nth-child(n) {
-                padding-left: 0;
-            }
-
-            .service:nth-child(2) {
-                margin-left: 6%;
-            }
-
-            .service:nth-child(3) {
-                margin-left: 12%;
-            }
-
-            .timeline-item:nth-child(3) .t-in {
-                margin-left: 4%;
-            }
-
-            .timeline-item:nth-child(4) .t-in {
-                margin-left: 8%;
-            }
-
-            .skill-row.r3 {
-                padding-left: 0;
-            }
         }
 
         @media (min-width: 801px) {
-            #menu {
+            .menu {
                 display: none;
             }
         }
 
-        @media (min-width: 700px) {
-            .t-in {
-                grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-                column-gap: 24px;
-                align-items: baseline;
+        /* ---------- narrow portrait ---------- */
+        @media (max-width: 700px) {
+            :root {
+                --nav-h: 70px;
             }
 
-            .t-in .timeline-date {
-                grid-row: 1 / span 2;
-                align-self: center;
+            .hero .inner {
+                --g: 16.4vw;
             }
-        }
 
-        /* narrow screens: portrait smaller + visuals become backdrops */
-        @media (max-width: 699px) {
             .portrait {
-                width: 64%;
                 right: 0;
-                top: 9%;
-                bottom: 38%;
+                top: 0;
+                height: 44%;
+                max-width: 64vw;
+            }
+
+            .hero-name {
+                bottom: auto;
+                top: 38%;
+            }
+
+            .hero-top {
+                top: auto;
+                bottom: 0;
+                width: 100%;
             }
 
             .hero-description {
-                max-width: none;
+                max-width: 36ch;
             }
 
-            .project,
-            .project:nth-child(2),
-            .project:nth-child(3) {
-                flex-direction: column;
-                margin-left: 0;
-                gap: 6px;
-                padding: 4px 0;
+            .scroll-cue {
+                right: auto;
+                left: 0;
+                top: 8%;
             }
 
-            .p-num {
-                position: absolute;
-                right: 0;
-                top: -4px;
-                font-size: 56px;
-                z-index: 0;
-                opacity: 0.9;
+            .hero-bg span {
+                font-size: 70vw;
             }
 
-            .p-main {
-                position: relative;
-                z-index: 2;
+            /* about */
+            .about-title {
+                font-size: min(17vw, 11.5vh);
             }
 
-            .p-visual {
-                position: absolute;
-                inset: 0;
-                z-index: 0;
-                flex: none;
-                min-height: 0;
-                opacity: 0.4;
+            .about-info,
+            .about-text {
+                grid-column: 1 / -1;
             }
 
-            .project:nth-child(2) .p-visual {
-                opacity: 0.16;
+            .about-text {
+                order: 2;
+                font-size: calc(var(--fs) + 1px);
             }
 
-            .project:nth-child(1) .p-visual,
-            .project:nth-child(3) .p-visual {
-                opacity: 0.3;
+            .about-info {
+                order: 3;
+                align-self: start;
             }
 
-            .project {
-                padding: 10px 12px;
+            .info-box span {
+                font-size: 18px;
+            }
+
+            /* projects */
+            .projects {
+                grid-template-columns: 1fr;
+                row-gap: clamp(8px, 1.6vh, 14px);
+            }
+
+            .pj2,
+            .pj3 {
+                margin-top: 0;
+            }
+
+            .pj1,
+            .pj2,
+            .pj3 {
+                --ah: 9.2vh;
+            }
+
+            .pj-info {
+                padding-top: 8px;
+                display: grid;
+                grid-template-columns: 1fr auto;
+                grid-template-areas: "title link" "desc desc" "tech tech";
+                column-gap: 12px;
+                row-gap: 3px;
             }
 
             .project h3 {
-                font-size: clamp(22px, 7vw, 30px);
+                grid-area: title;
+                font-size: 22px;
             }
 
-            .skill-row {
-                column-gap: 0.4em;
+            .project>.pj-info>p {
+                grid-area: desc;
+                margin: 0;
+                max-width: none;
+                font-size: 12.5px;
+                line-height: 1.5;
+            }
+
+            .project-meta {
+                display: contents;
+            }
+
+            .project-tech {
+                grid-area: tech;
+            }
+
+            .project-link {
+                grid-area: link;
+                align-self: center;
+            }
+
+            /* services */
+            .s2 {
+                margin-left: 6vw;
+            }
+
+            .s3 {
+                margin-left: 12vw;
+            }
+
+            .service {
+                align-items: flex-start;
+            }
+
+            .service-number {
+                font-size: 20vw;
+            }
+
+            .service h3 {
+                font-size: 26px;
+            }
+
+            .service p {
+                font-size: 13px;
+                line-height: 1.5;
+            }
+
+            /* skills */
+            .skill.xxl {
+                font-size: 16vw;
+            }
+
+            .skill.lg {
+                font-size: 13vw;
+            }
+
+            .skill.md {
+                font-size: 10.5vw;
+            }
+
+            .skill.sm {
+                font-size: 8vw;
+            }
+
+            .sk-row.r2 {
+                padding-left: 4vw;
+            }
+
+            .sk-row.r4 {
+                padding-left: 8vw;
+            }
+
+            .sk-row.r5 {
+                padding-right: 0;
+            }
+
+            /* experience */
+            .timeline-line {
+                left: 5px;
+            }
+
+            .timeline-item {
+                grid-template-columns: 1fr;
+                align-items: start;
+                padding-left: 28px;
+                padding-bottom: clamp(12px, 2.8vh, 26px);
+            }
+
+            .timeline-dot {
+                left: 5px;
+                top: 0.45em;
+            }
+
+            .timeline-date {
+                justify-self: start;
+                text-align: left;
+                padding: 0.05em;
+                font-size: 17vw;
+            }
+
+            .tl-body {
+                padding-left: 0;
+            }
+
+            /* contact */
+            .c-title .c1 {
+                display: block;
+                font-size: 30vw;
+                margin-right: 0;
+            }
+
+            .c-title .c2 {
+                font-size: 15.6vw;
+            }
+
+            .contact-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .contact-links {
+                align-items: flex-start;
+            }
+
+            .contact-email:hover {
+                transform: translateX(6px);
             }
         }
 
         @media (max-width: 500px) {
             :root {
-                --nav-h: 70px;
                 --pad-x: 18px;
             }
         }
 
-        /* short landscape screens (phones on their side) */
+        /* ---------- short landscape (phones on their side) ---------- */
         @media (max-height: 520px) {
             :root {
                 --nav-h: 52px;
                 --fs: 12px;
-                --gap-t: 8px;
-                --gap-b: 8px;
+                --gap-t: 6px;
+                --gap-b: 6px;
             }
 
             .logo img {
                 width: 30px;
                 height: 30px;
             }
+        }
 
-            .section-label {
-                margin-bottom: 4px;
+        @media (max-height: 520px) and (orientation: landscape) {
+            .hero .inner {
+                --g: min(16.4vw, 18.5vh);
             }
 
-            .section-title {
-                margin-bottom: 10px;
+            .portrait {
+                right: 6vw;
+                top: 0;
+                height: 100%;
+            }
+
+            .hero-top {
+                width: 34vw;
             }
 
             .hero-description {
-                max-width: 360px;
+                font-size: 12px;
+                line-height: 1.45;
             }
 
             .hero-buttons {
@@ -1416,72 +1530,184 @@
             }
 
             .button {
-                padding: 7px 16px;
-            }
-
-            .about-title {
-                margin-bottom: 12px;
-            }
-
-            .about-text {
+                padding: 8px 14px;
                 font-size: 12px;
             }
 
-            .about-text p {
-                margin-bottom: 0.5em;
+            .scroll-cue {
+                top: 6%;
             }
 
-            .p-visual {
-                min-height: 70px;
+            .scroll-cue i {
+                height: 40px;
             }
 
-            .project p {
+            /* about: two columns */
+            .about-title {
+                font-size: min(9vw, 17vh);
+            }
+
+            .about-head {
+                grid-column: 1 / 8;
+            }
+
+            .about-text {
+                grid-column: 8 / 13;
+                grid-row: 1 / 3;
+                font-size: 12px;
+            }
+
+            .about-text p:first-child {
+                font-size: 1.1em;
+            }
+
+            .about-info {
+                grid-column: 1 / 8;
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .info-box:nth-child(even) {
+                margin-top: 0;
+            }
+
+            .info-box span {
+                font-size: 14px;
+            }
+
+            /* projects */
+            .pj1 {
+                --ah: 18vh;
+            }
+
+            .pj2 {
+                --ah: 23vh;
+                margin-top: 0;
+            }
+
+            .pj3 {
+                --ah: 15vh;
+                margin-top: 0;
+            }
+
+            .project h3 {
+                font-size: 16px;
+            }
+
+            .project>.pj-info>p {
+                font-size: 11px;
+                line-height: 1.4;
+                margin: 4px 0 6px;
+            }
+
+            .tech {
+                padding: 2px 5px;
+                font-size: 10px;
+            }
+
+            .pj-info {
+                padding-top: 6px;
+            }
+
+            .project-link {
                 font-size: 11px;
             }
 
-            .p-main {
-                gap: 4px;
+            /* services */
+            .service-number {
+                font-size: 20vh;
             }
 
-            .services {
-                gap: 8px;
+            .service h3 {
+                font-size: 22px;
             }
 
             .service p {
-                margin-top: 4px;
+                font-size: 11.5px;
+                max-width: 70ch;
+                line-height: 1.4;
+                margin-top: 3px;
             }
 
-            .timeline-item {
-                padding-bottom: 8px;
+            .s2 {
+                margin-left: 8vw;
+            }
+
+            .s3 {
+                margin-left: 16vw;
+            }
+
+            /* skills */
+            .skill.xxl {
+                font-size: 15vh;
+            }
+
+            .skill.lg {
+                font-size: 10vh;
+            }
+
+            .skill.md {
+                font-size: 7vh;
+            }
+
+            .skill.sm {
+                font-size: 5vh;
+            }
+
+            /* experience */
+            .timeline-date {
+                font-size: 11vh;
+            }
+
+            .timeline p {
+                font-size: 11px;
+                line-height: 1.4;
+            }
+
+            .timeline h3 {
+                font-size: 16px;
+            }
+
+            /* contact */
+            .c-title .c1 {
+                font-size: min(12.8vw, 20vh);
+            }
+
+            .c-title .c2 {
+                font-size: min(15.4vw, 22vh);
             }
 
             .contact .stage {
-                padding-bottom: calc(var(--gap-b) + 36px);
+                padding-bottom: calc(var(--gap-b) + 34px);
             }
 
-            .contact h2 {
-                margin-bottom: 8px;
+            .contact-email {
+                font-size: 17px;
+            }
+
+            .contact-bottom p {
+                font-size: 12px;
             }
 
             footer {
-                padding: 8px 18px;
-            }
-
-            #menu a {
-                line-height: 1;
+                padding: 8px var(--pad-x);
             }
         }
 
         @media (prefers-reduced-motion: reduce) {
 
-            .scroll-ind i::after {
+            .scroll-cue i::after {
                 animation: none;
             }
 
-            *,
-            *::before,
-            *::after {
-                transition: none !important;
+            .button,
+            .nav-links a,
+            .contact-email,
+            .project-link,
+            .pj-art,
+            .skill,
+            .menu,
+            .menu a {
+                transition: none;
             }
         }
     </style>
@@ -1494,6 +1720,8 @@
     <!-- =========================
          NAVIGATION
     ========================== -->
+
+    <div class="progress" id="progress" aria-hidden="true"></div>
 
     <nav>
 
@@ -1525,19 +1753,13 @@
                 </li>
 
                 <li>
-                    <a href="#experience">Experience</a>
-                </li>
-
-                <li>
                     <a href="#contact">Contact</a>
                 </li>
 
             </ul>
 
-            <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false"
-                aria-controls="menu">
-                <span></span>
-                <span></span>
+            <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">
+                <span>Menu</span>
             </button>
 
         </div>
@@ -1545,15 +1767,16 @@
     </nav>
 
 
-    <!-- mobile menu overlay (outside #stack) -->
-    <div id="menu" aria-hidden="true">
-        <a href="#about"><small>01</small>About</a>
-        <a href="#projects"><small>02</small>Projects</a>
-        <a href="#services"><small>03</small>Services</a>
-        <a href="#skills"><small>04</small>Skills</a>
-        <a href="#experience"><small>05</small>Experience</a>
-        <a href="#contact"><small>06</small>Contact</a>
-        <div class="menu-foot">Ronit Godambe — Web Developer</div>
+    <!-- MOBILE MENU (replacement for the hidden desktop links) -->
+
+    <div class="menu" id="menu" aria-hidden="true">
+        <ul>
+            <li><a href="#about"><span>01</span>About</a></li>
+            <li><a href="#projects"><span>02</span>Projects</a></li>
+            <li><a href="#services"><span>03</span>Services</a></li>
+            <li><a href="#skills"><span>04</span>Skills</a></li>
+            <li><a href="#contact"><span>05</span>Contact</a></li>
+        </ul>
     </div>
 
 
@@ -1566,59 +1789,48 @@
         <header class="sheet hero" style="--i:1">
             <div class="stage">
                 <div class="fit">
-                    <div class="inner hero-content">
+                    <div class="inner">
 
-                        <div class="hero-bg" aria-hidden="true">WEB</div>
+                        <div class="hero-bg" aria-hidden="true"><span>RG</span></div>
 
                         <div class="portrait">
-                            <div class="portrait-in">
-                                <img src="img/ronit-passport.png" alt="Ronit Godambe" class="profile-photo">
-                            </div>
+                            <img src="img/ronit-passport.png" alt="Ronit Godambe" class="profile-photo">
                         </div>
 
-                        <div class="hero-meta">
-                            <span>Portfolio — 2026</span>
-                            <span>Pune, India</span>
+                        <div class="hero-top">
+
+                            <p class="hero-role">
+                                Web Developer
+                            </p>
+
+
+                            <p class="hero-description">
+                                I design and develop clean, responsive and professional
+                                websites for businesses, brands and individuals.
+                            </p>
+
+
+                            <div class="hero-buttons">
+
+                                <a href="#projects" class="button primary">
+                                    View Projects
+                                </a>
+
+
+                                <a href="#contact" class="button">
+                                    Get in Touch
+                                </a>
+
+                            </div>
+
                         </div>
 
                         <h1 class="hero-name">
-                            <span class="ln l1"><span class="ln-in">Ronit</span></span>
-                            <span class="ln l2"><span class="ln-in">Godambe.</span></span>
+                            <span class="ln"><span class="ln-in">Ronit</span></span>
+                            <span class="ln"><span class="ln-in">Godambe.</span></span>
                         </h1>
 
-                        <div class="hero-foot">
-
-                            <div class="hero-text">
-
-                                <p class="hero-role">
-                                    Web Developer
-                                </p>
-
-                                <p class="hero-description">
-                                    I design and develop clean, responsive and professional
-                                    websites for businesses, brands and individuals.
-                                </p>
-
-                                <div class="hero-buttons">
-
-                                    <a href="#projects" class="button primary">
-                                        View Projects
-                                    </a>
-
-                                    <a href="#contact" class="button">
-                                        Get in Touch
-                                    </a>
-
-                                </div>
-
-                            </div>
-
-                            <a href="#about" class="scroll-ind" aria-label="Scroll down">
-                                <span>Scroll</span>
-                                <i></i>
-                            </a>
-
-                        </div>
+                        <div class="scroll-cue" aria-hidden="true"><span>Scroll</span><i></i></div>
 
                     </div>
                 </div>
@@ -1636,39 +1848,20 @@
                 <div class="fit">
                     <div class="inner">
 
-                        <div class="section-label">
-                            01 — About
-                        </div>
+                        <div class="about-wrap">
+
+                            <div class="about-head">
+
+                                <div class="section-label">
+                                    01 — About
+                                </div>
 
 
-                        <h2 class="section-title about-title">
-                            <span class="ln l1"><span class="ln-in">Building</span></span>
-                            <span class="ln l2"><span class="ln-in">for the <span class="outline">web.</span></span></span>
-                        </h2>
-
-
-                        <div class="about-grid">
-
-                            <div class="about-text">
-
-                                <p>
-                                    I'm Ronit Godambe, a web developer focused on creating
-                                    modern, responsive and professional websites.
-                                </p>
-
-
-                                <p>
-                                    I work with businesses and individuals to turn ideas
-                                    into clean, functional websites that look good across
-                                    desktops, tablets and mobile devices.
-                                </p>
-
-
-                                <p>
-                                    Alongside web development, I'm a Computer Engineering
-                                    student continuously expanding my technical skills
-                                    and exploring new technologies.
-                                </p>
+                                <h2 class="about-title">
+                                    <span class="ln"><span class="ln-in">Building</span></span>
+                                    <span class="ln"><span class="ln-in">for the</span></span>
+                                    <span class="ln"><span class="ln-in">web.</span></span>
+                                </h2>
 
                             </div>
 
@@ -1728,6 +1921,30 @@
 
                             </div>
 
+
+                            <div class="about-text">
+
+                                <p>
+                                    I'm Ronit Godambe, a web developer focused on creating
+                                    modern, responsive and professional websites.
+                                </p>
+
+
+                                <p>
+                                    I work with businesses and individuals to turn ideas
+                                    into clean, functional websites that look good across
+                                    desktops, tablets and mobile devices.
+                                </p>
+
+
+                                <p>
+                                    Alongside web development, I'm a Computer Engineering
+                                    student continuously expanding my technical skills
+                                    and exploring new technologies.
+                                </p>
+
+                            </div>
+
                         </div>
 
                     </div>
@@ -1746,14 +1963,18 @@
                 <div class="fit">
                     <div class="inner">
 
-                        <div class="section-label">
-                            02 — Selected Work
+                        <div class="head">
+
+                            <div class="section-label">
+                                02 — Selected Work
+                            </div>
+
+
+                            <h2 class="sub-title">
+                                <span class="ln"><span class="ln-in">Things I've built.</span></span>
+                            </h2>
+
                         </div>
-
-
-                        <h2 class="section-title">
-                            <span class="ln"><span class="ln-in">Things I've built.</span></span>
-                        </h2>
 
 
                         <div class="projects">
@@ -1761,24 +1982,31 @@
 
                             <!-- PROJECT 01 -->
 
-                            <article class="project">
+                            <article class="project pj1">
 
-                                <div class="p-num" aria-hidden="true">01</div>
+                                <div class="pj-visual">
 
-                                <div class="p-main">
-
-                                    <div class="p-top">
-                                        <div class="project-number">
-                                            PROJECT / 01
+                                    <div class="pj-art" aria-hidden="true">
+                                        <div class="pj-art-in a1">
+                                            <b></b><b></b><b></b><b></b><b></b><b></b>
                                         </div>
-
-                                        <a href="https://www.lokdham.com" class="project-link" target="_blank"
-                                            rel="noopener">
-                                            View Project →
-                                        </a>
                                     </div>
 
-                                    <h3><span class="ln"><span class="ln-in">Lokdham Developers</span></span></h3>
+                                    <div class="pj-big" aria-hidden="true">01</div>
+
+                                    <div class="project-number">
+                                        PROJECT / 01
+                                    </div>
+
+                                </div>
+
+
+                                <div class="pj-info">
+
+                                    <h3>
+                                        <span class="ln"><span class="ln-in">Lokdham Developers</span></span>
+                                    </h3>
+
 
                                     <p>
                                         A professional real-estate website designed to
@@ -1786,35 +2014,36 @@
                                         and company information.
                                     </p>
 
-                                    <div class="project-tech">
 
-                                        <span class="tech">
-                                            HTML
-                                        </span>
+                                    <div class="project-meta">
 
-                                        <span class="tech">
-                                            CSS
-                                        </span>
+                                        <div class="project-tech">
 
-                                        <span class="tech">
-                                            JavaScript
-                                        </span>
+                                            <span class="tech">
+                                                HTML
+                                            </span>
 
-                                        <span class="tech">
-                                            Supabase
-                                        </span>
+                                            <span class="tech">
+                                                CSS
+                                            </span>
+
+                                            <span class="tech">
+                                                JavaScript
+                                            </span>
+
+                                            <span class="tech">
+                                                Supabase
+                                            </span>
+
+                                        </div>
+
+
+                                        <a href="https://www.lokdham.com" class="project-link" target="_blank">
+                                            View Project →
+                                        </a>
 
                                     </div>
 
-                                </div>
-
-                                <!-- abstract CSS composition, not a screenshot -->
-                                <div class="p-visual v1" aria-hidden="true">
-                                    <span class="b"></span>
-                                    <span class="b"></span>
-                                    <span class="b"></span>
-                                    <span class="b"></span>
-                                    <span class="b"></span>
                                 </div>
 
                             </article>
@@ -1823,24 +2052,31 @@
 
                             <!-- PROJECT 02 -->
 
-                            <article class="project">
+                            <article class="project pj2">
 
-                                <div class="p-num" aria-hidden="true">02</div>
+                                <div class="pj-visual">
 
-                                <div class="p-main">
-
-                                    <div class="p-top">
-                                        <div class="project-number">
-                                            PROJECT / 02
+                                    <div class="pj-art" aria-hidden="true">
+                                        <div class="pj-art-in a2">
+                                            <i class="c"></i><i class="s"></i><i class="d"></i>
                                         </div>
-
-                                        <a href="https://www.rvedi.com" class="project-link" target="_blank"
-                                            rel="noopener">
-                                            View Project →
-                                        </a>
                                     </div>
 
-                                    <h3><span class="ln"><span class="ln-in">Rvedi — Redesigning</span></span></h3>
+                                    <div class="pj-big" aria-hidden="true">02</div>
+
+                                    <div class="project-number">
+                                        PROJECT / 02
+                                    </div>
+
+                                </div>
+
+
+                                <div class="pj-info">
+
+                                    <h3>
+                                        <span class="ln"><span class="ln-in">Rvedi — Redesigning</span></span>
+                                    </h3>
+
 
                                     <p>
                                         A premium visual redesign of the Rvedi website,
@@ -1848,33 +2084,36 @@
                                         hierarchy and a polished responsive experience.
                                     </p>
 
-                                    <div class="project-tech">
 
-                                        <span class="tech">
-                                            HTML
-                                        </span>
+                                    <div class="project-meta">
 
-                                        <span class="tech">
-                                            CSS
-                                        </span>
+                                        <div class="project-tech">
 
-                                        <span class="tech">
-                                            JavaScript
-                                        </span>
+                                            <span class="tech">
+                                                HTML
+                                            </span>
 
-                                        <span class="tech">
-                                            Responsive Design
-                                        </span>
+                                            <span class="tech">
+                                                CSS
+                                            </span>
+
+                                            <span class="tech">
+                                                JavaScript
+                                            </span>
+
+                                            <span class="tech">
+                                                Responsive Design
+                                            </span>
+
+                                        </div>
+
+
+                                        <a href="https://www.rvedi.com" class="project-link" target="_blank">
+                                            View Project →
+                                        </a>
 
                                     </div>
 
-                                </div>
-
-                                <!-- abstract CSS composition, not a screenshot -->
-                                <div class="p-visual v2" aria-hidden="true">
-                                    <span class="ring"></span>
-                                    <span class="aa">Aa</span>
-                                    <span class="dash"></span>
                                 </div>
 
                             </article>
@@ -1883,24 +2122,31 @@
 
                             <!-- PROJECT 03 -->
 
-                            <article class="project">
+                            <article class="project pj3">
 
-                                <div class="p-num" aria-hidden="true">03</div>
+                                <div class="pj-visual">
 
-                                <div class="p-main">
-
-                                    <div class="p-top">
-                                        <div class="project-number">
-                                            PROJECT / 03
+                                    <div class="pj-art" aria-hidden="true">
+                                        <div class="pj-art-in a3">
+                                            <i class="r r1"></i><i class="r r2"></i><i class="r r3"></i><i class="p"></i>
                                         </div>
-
-                                        <a href="https://RonitGodambe.github.io/Zomato-Clone/" class="project-link"
-                                            target="_blank" rel="noopener">
-                                            View Project →
-                                        </a>
                                     </div>
 
-                                    <h3><span class="ln"><span class="ln-in">Zomato Clone</span></span></h3>
+                                    <div class="pj-big" aria-hidden="true">03</div>
+
+                                    <div class="project-number">
+                                        PROJECT / 03
+                                    </div>
+
+                                </div>
+
+
+                                <div class="pj-info">
+
+                                    <h3>
+                                        <span class="ln"><span class="ln-in">Zomato Clone</span></span>
+                                    </h3>
+
 
                                     <p>
                                         A front-end clone of the Zomato landing page built
@@ -1909,37 +2155,84 @@
                                         hover animations and smooth scrolling.
                                     </p>
 
-                                    <div class="project-tech">
 
-                                        <span class="tech">
-                                            HTML5
-                                        </span>
+                                    <div class="project-meta">
 
-                                        <span class="tech">
-                                            CSS3
-                                        </span>
+                                        <div class="project-tech">
 
-                                        <span class="tech">
-                                            Responsive Design
-                                        </span>
+                                            <span class="tech">
+                                                HTML5
+                                            </span>
 
-                                        <span class="tech">
-                                            Animations
-                                        </span>
+                                            <span class="tech">
+                                                CSS3
+                                            </span>
+
+                                            <span class="tech">
+                                                Responsive Design
+                                            </span>
+
+                                            <span class="tech">
+                                                Animations
+                                            </span>
+
+                                        </div>
+
+
+                                        <a href="https://RonitGodambe.github.io/Zomato-Clone/" class="project-link"
+                                            target="_blank">
+                                            View Project →
+                                        </a>
 
                                     </div>
 
                                 </div>
 
-                                <!-- abstract CSS composition, not a screenshot -->
-                                <div class="p-visual v3" aria-hidden="true">
-                                    <span class="card c1"></span>
-                                    <span class="card c2"></span>
-                                    <span class="card c3"></span>
-                                    <span class="play"></span>
+                            </article>
+
+
+
+                            <!-- PROJECT 04 -->
+
+                            <!-- <article class="project">
+
+                                <div class="project-number">
+                                    PROJECT / 04
                                 </div>
 
-                            </article>
+
+                                <h3>
+                                    Project Name
+                                </h3>
+
+
+                                <p>
+                                    Showcase another website or development project
+                                    here when you have something ready to add.
+                                </p>
+
+
+                                <div class="project-tech">
+
+                                    <span class="tech">
+                                        Technology
+                                    </span>
+
+                                    <span class="tech">
+                                        Technology
+                                    </span>
+
+                                </div>
+
+
+                                <a
+                                    href="#"
+                                    class="project-link"
+                                >
+                                    View Project →
+                                </a>
+
+                            </article> -->
 
 
                         </div>
@@ -1952,36 +2245,44 @@
 
 
         <!-- =========================
-             SERVICES  (sheet 4, light)
+             SERVICES  (sheet 4)
         ========================== -->
 
-        <section class="sheet light" id="services" style="--i:4">
+        <section class="sheet" id="services" style="--i:4">
             <div class="stage">
                 <div class="fit">
                     <div class="inner">
 
-                        <div class="section-label">
-                            03 — Services
+                        <div class="head r">
+
+                            <div class="section-label">
+                                03 — Services
+                            </div>
+
+
+                            <h2 class="sub-title">
+                                <span class="ln"><span class="ln-in">What I can build.</span></span>
+                            </h2>
+
                         </div>
-
-
-                        <h2 class="section-title">
-                            <span class="ln"><span class="ln-in">What I can build.</span></span>
-                        </h2>
 
 
                         <div class="services">
 
 
-                            <div class="service">
+                            <div class="service s1">
 
                                 <div class="service-number">
                                     01
                                 </div>
 
-                                <div class="svc-body">
 
-                                    <h3><span class="ln"><span class="ln-in">Business Websites</span></span></h3>
+                                <div class="sv-body">
+
+                                    <h3>
+                                        <span class="ln"><span class="ln-in">Business Websites</span></span>
+                                    </h3>
+
 
                                     <p>
                                         Professional websites where I handle the complete web presence —
@@ -1995,15 +2296,19 @@
 
 
 
-                            <div class="service">
+                            <div class="service s2">
 
                                 <div class="service-number">
                                     02
                                 </div>
 
-                                <div class="svc-body">
 
-                                    <h3><span class="ln"><span class="ln-in">Landing Pages</span></span></h3>
+                                <div class="sv-body">
+
+                                    <h3>
+                                        <span class="ln"><span class="ln-in">Landing Pages</span></span>
+                                    </h3>
+
 
                                     <p>
                                         Focused, responsive landing pages designed
@@ -2016,15 +2321,19 @@
 
 
 
-                            <div class="service">
+                            <div class="service s3">
 
                                 <div class="service-number">
                                     03
                                 </div>
 
-                                <div class="svc-body">
 
-                                    <h3><span class="ln"><span class="ln-in">Portfolio Websites</span></span></h3>
+                                <div class="sv-body">
+
+                                    <h3>
+                                        <span class="ln"><span class="ln-in">Portfolio Websites</span></span>
+                                    </h3>
+
 
                                     <p>
                                         Personal and professional portfolio websites
@@ -2055,56 +2364,72 @@
                 <div class="fit">
                     <div class="inner">
 
-                        <div class="section-label">
-                            04 — Skills
+                        <div class="head">
+
+                            <div class="section-label">
+                                04 — Skills
+                            </div>
+
+
+                            <h2 class="sub-title">
+                                <span class="ln"><span class="ln-in">Tools & technologies.</span></span>
+                            </h2>
+
                         </div>
 
 
-                        <h2 class="section-title">
-                            <span class="ln"><span class="ln-in">Tools &amp; technologies.</span></span>
-                        </h2>
+                        <div class="sk-cloud">
 
+                            <div class="sk-row r1">
 
-                        <div class="skills">
-
-                            <div class="skill-row r1">
-                                <div class="skill s-xl outline">
+                                <div class="skill md">
                                     HTML5
                                 </div>
 
-                                <div class="skill s-s">
+                                <div class="skill lg o">
                                     CSS3
                                 </div>
+
                             </div>
 
-                            <div class="skill-row r2">
-                                <div class="skill s-xxl">
+                            <div class="sk-row r2">
+
+                                <div class="skill xxl">
                                     JavaScript
                                 </div>
+
                             </div>
 
-                            <div class="skill-row r3">
-                                <div class="skill s-m">
+                            <div class="sk-row r3">
+
+                                <div class="skill lg">
                                     Responsive Design
                                 </div>
 
-                                <div class="skill s-l outline">
-                                    Git
-                                </div>
                             </div>
 
-                            <div class="skill-row r4">
-                                <div class="skill s-s outline">
+                            <div class="sk-row r4">
+
+                                <div class="skill sm">
+                                    Git
+                                </div>
+
+                                <div class="skill md o">
                                     GitHub
                                 </div>
 
-                                <div class="skill s-l">
+                                <div class="skill md">
                                     Supabase
                                 </div>
 
-                                <div class="skill s-m">
+                            </div>
+
+                            <div class="sk-row r5">
+
+                                <div class="skill lg o">
                                     UI Design
                                 </div>
+
                             </div>
 
                         </div>
@@ -2125,14 +2450,18 @@
                 <div class="fit">
                     <div class="inner">
 
-                        <div class="section-label">
-                            05 — Experience
+                        <div class="head">
+
+                            <div class="section-label">
+                                05 — Experience
+                            </div>
+
+
+                            <h2 class="sub-title">
+                                <span class="ln"><span class="ln-in">What I'm working on.</span></span>
+                            </h2>
+
                         </div>
-
-
-                        <h2 class="section-title">
-                            <span class="ln"><span class="ln-in">What I'm working on.</span></span>
-                        </h2>
 
 
                         <div class="timeline">
@@ -2142,14 +2471,14 @@
 
                             <div class="timeline-item">
 
-                                <span class="t-dot" aria-hidden="true"></span>
+                                <span class="timeline-dot" aria-hidden="true"></span>
 
-                                <div class="t-in">
+                                <div class="timeline-date">
+                                    PRESENT
+                                </div>
 
-                                    <div class="timeline-date">
-                                        PRESENT
-                                    </div>
 
+                                <div class="tl-body">
 
                                     <h3>
                                         Independent Web Developer
@@ -2170,14 +2499,14 @@
 
                             <div class="timeline-item">
 
-                                <span class="t-dot" aria-hidden="true"></span>
+                                <span class="timeline-dot" aria-hidden="true"></span>
 
-                                <div class="t-in">
+                                <div class="timeline-date">
+                                    ONGOING
+                                </div>
 
-                                    <div class="timeline-date">
-                                        ONGOING
-                                    </div>
 
+                                <div class="tl-body">
 
                                     <h3>
                                         Web Development
@@ -2198,14 +2527,14 @@
 
                             <div class="timeline-item">
 
-                                <span class="t-dot" aria-hidden="true"></span>
+                                <span class="timeline-dot" aria-hidden="true"></span>
 
-                                <div class="t-in">
+                                <div class="timeline-date">
+                                    ONGOING
+                                </div>
 
-                                    <div class="timeline-date">
-                                        ONGOING
-                                    </div>
 
+                                <div class="tl-body">
 
                                     <h3>
                                         Computer Engineering
@@ -2246,14 +2575,14 @@
                         </div>
 
 
-                        <h2>
+                        <h2 class="c-title">
                             <span class="ln c1"><span class="ln-in">Let's</span></span>
-                            <span class="ln c2"><span class="ln-in outline">build</span></span>
-                            <span class="ln c3"><span class="ln-in">something.</span></span>
+                            <span class="ln c1"><span class="ln-in">build</span></span>
+                            <span class="ln c2"><span class="ln-in">something.</span></span>
                         </h2>
 
 
-                        <div class="contact-foot">
+                        <div class="contact-bottom">
 
                             <p>
                                 Have a project, idea or website in mind?
@@ -2311,7 +2640,7 @@
             var sheets = Array.prototype.slice.call(document.querySelectorAll(".sheet"));
 
 
-            /* ---------- fit: never let a sheet's content exceed 100vh ---------- */
+            /* ---------- fit: never let a sheet's content exceed 100vh  (ENGINE) ---------- */
 
             function fit() {
                 sheets.forEach(function (sheet) {
@@ -2347,36 +2676,61 @@
             }
 
 
+            /* ---------- nav tone: dark text over the light sheets ---------- */
+
+            var navEl = document.querySelector("nav");
+            var barEl = document.getElementById("progress");
+            var lightIds = { services: 1, contact: 1 };
+
+            function navTone() {
+                var cover = sheets[0];
+                for (var i = 0; i < sheets.length; i++) {
+                    if (sheets[i].getBoundingClientRect().top <= 36) { cover = sheets[i]; }
+                }
+                var light = !!lightIds[cover.id];
+                navEl.classList.toggle("on-light", light);
+                barEl.classList.toggle("on-light", light);
+
+                var max = document.documentElement.scrollHeight - window.innerHeight;
+                var p = max > 0 ? Math.min(1, Math.max(0, window.pageYOffset / max)) : 0;
+                barEl.style.transform = "scaleX(" + p.toFixed(4) + ")";
+            }
+
+            window.addEventListener("scroll", navTone, { passive: true });
+            window.addEventListener("resize", navTone);
+            navTone();
+
+
             /* ---------- mobile menu ---------- */
 
+            var menuBtn = document.getElementById("menuBtn");
             var menu = document.getElementById("menu");
-            var menuBtn = document.getElementById("menu-btn");
 
             function setMenu(open) {
-                menu.classList.toggle("open", open);
-                menuBtn.classList.toggle("open", open);
+                root.classList.toggle("menu-open", open);
                 menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
                 menu.setAttribute("aria-hidden", open ? "false" : "true");
+                menuBtn.querySelector("span").textContent = open ? "Close" : "Menu";
             }
 
             menuBtn.addEventListener("click", function () {
-                setMenu(!menu.classList.contains("open"));
+                setMenu(!root.classList.contains("menu-open"));
             });
-
-            Array.prototype.forEach.call(menu.querySelectorAll("a"), function (a) {
-                a.addEventListener("click", function () { setMenu(false); });
+            menu.addEventListener("click", function (e) {
+                if (e.target.closest("a")) { setMenu(false); }
             });
-
             window.addEventListener("keydown", function (e) {
                 if (e.key === "Escape") { setMenu(false); }
             });
-
             window.addEventListener("resize", function () {
                 if (window.innerWidth > 800) { setMenu(false); }
             });
+            ["wheel", "touchmove"].forEach(function (ev) {
+                menu.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false });
+            });
 
 
-            /* ---------- anchor links -> jump to the matching sheet ---------- */
+            /* ---------- anchor links -> jump to the matching sheet  (ENGINE) ---------- */
 
             var raf;
 
@@ -2428,26 +2782,6 @@
             var $ = function (el, sel) { return el.querySelector(sel); };
             var $$ = function (el, sel) { return Array.prototype.slice.call(el.querySelectorAll(sel)); };
 
-            /* zoom helpers: start scale + blur are softened on narrow screens */
-            var Z = function (n) { return function () { return window.innerWidth < 700 ? 1 - (1 - n) * 0.6 : n; }; };
-            var B = function (n) { return function () { return "blur(" + (window.innerWidth < 700 ? n * 0.5 : n) + "px)"; }; };
-
-            /* scrubbed "camera approaches the type" tween on an element's own transform/filter;
-               `extra` props (rotation, rotationX...) animate to 0; `op` adds the opacity fade-in
-               (only used where no other tween on that element already animates opacity) */
-            function zoom(tl, el, at, dur, s0, origin, blur, extra, op) {
-                var from = { scale: Z(s0), filter: B(blur), transformOrigin: origin };
-                var to = { scale: 1, filter: "blur(0px)", duration: dur, ease: "power4.out" };
-                if (op) { from.opacity = 0; to.opacity = 1; }
-                if (extra) {
-                    for (var k in extra) {
-                        from[k] = extra[k];
-                        to[k] = (k === "transformPerspective") ? extra[k] : 0;
-                    }
-                }
-                tl.fromTo(el, from, to, at);
-            }
-
 
             /* split text for the About word reveal */
             $$(sheets[1], ".about-text p").forEach(function (p) {
@@ -2463,7 +2797,7 @@
             });
 
 
-            /* 1) pin every sheet except the last: stays put while the next one slides over it */
+            /* 1) pin every sheet except the last: stays put while the next one slides over it  (ENGINE) */
             sheets.forEach(function (sheet, i) {
                 if (i === sheets.length - 1) { return; }
                 ScrollTrigger.create({
@@ -2478,7 +2812,9 @@
             });
 
 
-            /* helper: scrubbed timeline that runs while a sheet is sliding up into place */
+            /* helpers.
+               enter()  = scrubbed while a sheet slides up into place (uses xPercent/yPercent/clipPath/opacity)
+               leave()  = scrubbed while the NEXT sheet covers this one (uses x/y/scale only, so they never fight) */
             function enter(sheet) {
                 return gsap.timeline({
                     defaults: { ease: "none" },
@@ -2492,279 +2828,180 @@
                 });
             }
 
-            /* helper: scrubbed timeline that runs while the NEXT sheet covers this one */
             function leave(sheet) {
                 return gsap.timeline({
                     defaults: { ease: "none" },
-                    scrollTrigger: { trigger: sheet, start: "top top", end: "bottom top", scrub: true }
+                    scrollTrigger: {
+                        trigger: sheet,
+                        start: "top top",
+                        end: "bottom top",
+                        scrub: true,
+                        invalidateOnRefresh: true
+                    }
                 });
             }
 
-            function label(tl, sheet) {
-                tl.fromTo($(sheet, ".section-label"), { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.2 }, 0);
+            function head(tl, sheet) {
+                tl.fromTo($(sheet, ".section-label"), { opacity: 0, xPercent: -30 }, { opacity: 1, xPercent: 0, duration: 0.2 }, 0);
+                var t = $(sheet, ".sub-title .ln-in");
+                if (t) { tl.fromTo(t, { yPercent: 115 }, { yPercent: 0, duration: 0.3 }, 0.02); }
             }
 
 
-            /* ===== HERO: cinematic entrance (time-based) + scrubbed parallax ===== */
-
+            /* ===== HERO: cinematic intro on load, then layered parallax as About covers it ===== */
             var hero = sheets[0];
-            gsap.set($(hero, ".profile-photo"), { scale: 1.15, transformOrigin: "50% 30%" });
+            gsap.set($(hero, ".profile-photo"), { scale: 1.14, transformOrigin: "50% 30%" });
 
-            leave(hero)
-                .to($(hero, ".profile-photo"), { yPercent: -10, scale: 1.3 }, 0)
-                .to($(hero, ".portrait"), { y: -80 }, 0)
-                .to($(hero, ".hero-bg"), { xPercent: -16 }, 0)
-                .to($(hero, ".hero-name .l1"), { xPercent: -9 }, 0)
-                .to($(hero, ".hero-name .l2"), { xPercent: 7 }, 0)
-                .to($(hero, ".hero-foot"), { y: -44 }, 0)
-                .to($(hero, ".hero-meta"), { y: -24, opacity: 0 }, 0)
-                .to($(hero, ".hero-content"), { opacity: 0.35 }, 0.4);
+            gsap.timeline({ defaults: { ease: "power4.out" } })
+                .from($$(hero, ".hero-name .ln-in"), { yPercent: 115, duration: 1.25, stagger: 0.14 }, 0.15)
+                .from($(hero, ".portrait"), { clipPath: "inset(100% 0% 0% 0%)", duration: 1.4, ease: "power4.inOut" }, 0)
+                .from($(hero, ".hero-bg span"), { opacity: 0, duration: 1.8, ease: "power2.out" }, 0)
+                .from($$(hero, ".hero-top > *"), { y: 26, opacity: 0, duration: 0.9, stagger: 0.09 }, 0.55)
+                .from($(hero, ".scroll-cue"), { opacity: 0, duration: 1 }, 1.1);
 
-            var intro = gsap.timeline({ defaults: { ease: "power4.out" } });
-            intro
-                .fromTo($(hero, ".hero-name .l1 .ln-in"),
-                    { yPercent: 118, scale: Z(0.5), filter: B(14), transformOrigin: "0% 100%" },
-                    { yPercent: 0, scale: 1, filter: "blur(0px)", duration: 1.5, ease: "power4.out" }, 0.1)
-                .fromTo($(hero, ".hero-name .l2 .ln-in"),
-                    { yPercent: 112, xPercent: 6, scale: Z(0.4), filter: B(18), transformOrigin: "100% 100%" },
-                    { yPercent: 0, xPercent: 0, scale: 1, filter: "blur(0px)", duration: 1.8, ease: "power4.out" }, 0.32)
-                .fromTo($(hero, ".portrait"),
-                    { clipPath: "inset(100% 0% 0% 0%)" },
-                    { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "power3.inOut" }, 0.05)
-                .from($(hero, ".portrait-in"), { scale: 1.45, duration: 2, ease: "power3.out" }, 0.05)
-                .from($(hero, ".hero-bg"), { opacity: 0, duration: 1.6, ease: "none" }, 0.2)
-                .from($$(hero, ".hero-meta span"), { opacity: 0, y: -12, duration: 0.9, stagger: 0.1 }, 0.8)
-                .from($$(hero, ".hero-role, .hero-description, .hero-buttons, .scroll-ind"),
-                    { opacity: 0, y: 26, duration: 1, stagger: 0.1 }, 0.9);
+            gsap.timeline({
+                defaults: { ease: "none" },
+                scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true }
+            })
+                .to($(hero, ".profile-photo"), { yPercent: -10, scale: 1.26 }, 0)
+                .to($(hero, ".portrait"), { y: -70 }, 0)
+                .to($(hero, ".hero-name"), { y: -190 }, 0)
+                .to($(hero, ".hero-bg span"), { x: -240, y: 30 }, 0)
+                .to($(hero, ".hero-top"), { y: -50 }, 0)
+                .to($(hero, ".scroll-cue"), { y: 70 }, 0);
 
 
-            /* distances shrink on narrow screens (re-evaluated on refresh) */
-            var D = function (n) {
-                return function () { return n * (window.innerWidth < 700 ? 0.4 : 1); };
-            };
-            var END = "inset(-12% -3% -28% -3%)";   /* clip end state: never cuts glyphs/strokes */
-
-            function labelIn(tl, sheet, fromX) {
-                tl.fromTo($(sheet, ".section-label"), { opacity: 0, x: D(fromX) }, { opacity: 1, x: 0, duration: 0.25 }, 0);
-            }
-
-
-            /* ===== ABOUT ===== */
-
+            /* ===== ABOUT: words land at different positions, then text lights up ===== */
             var about = sheets[1];
+            var aLines = $$(about, ".about-title .ln-in");
+            var words = $$(about, ".w");
+            var wStart = 0.34, wEach = 0.03, wDur = 0.12;
+            var wEnd = wStart + (words.length - 1) * wEach + wDur;
+            var offs = [-34, 30, -14];
+
             var tlAbout = enter(about);
-            labelIn(tlAbout, about, 120);
-            tlAbout.fromTo($(about, ".l1 .ln-in"),
-                { xPercent: -70, yPercent: 35, rotation: -4, opacity: 0, transformOrigin: "0% 100%" },
-                { xPercent: 0, yPercent: 0, rotation: 0, opacity: 1, duration: 0.5 }, 0.04);
-            tlAbout.fromTo($(about, ".l2 .ln-in"),
-                { xPercent: 70, yPercent: 35, rotation: 4, opacity: 0, transformOrigin: "100% 100%" },
-                { xPercent: 0, yPercent: 0, rotation: 0, opacity: 1, duration: 0.5 }, 0.14);
-            zoom(tlAbout, $(about, ".l1 .ln-in"), 0.04, 0.55, 0.55, "0% 100%", 10);
-            zoom(tlAbout, $(about, ".l2 .ln-in"), 0.2, 0.5, 0.4, "100% 100%", 14);
+            tlAbout.fromTo($(about, ".section-label"), { opacity: 0, xPercent: -30 }, { opacity: 1, xPercent: 0, duration: 0.2 }, 0);
+            tlAbout.fromTo(aLines,
+                { yPercent: 115, xPercent: function (i) { return offs[i % 3]; } },
+                { yPercent: 0, xPercent: 0, duration: 0.5, stagger: 0.12 }, 0.02);
+            tlAbout.fromTo(words, { opacity: 0.1 }, { opacity: 1, duration: wDur, stagger: wEach }, wStart);
+            tlAbout.fromTo($$(about, ".info-box"),
+                { opacity: 0, yPercent: 60, clipPath: "inset(0% 0% 100% 0%)" },
+                { opacity: 1, yPercent: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 0.25, stagger: 0.09 }, 0.2);
 
-            var wStart = 0.32, wEach = 0.035, wDur = 0.12, wCount = 0;
-            $$(about, ".about-text p").forEach(function (p) {
-                var ws = $$(p, ".w");
-                var t0 = wStart + wCount * wEach;
-                var len = ws.length * wEach + 0.1;
-                tlAbout.fromTo(p, { clipPath: "inset(-10% 100% -10% -2%)" }, { clipPath: "inset(-10% -2% -10% -2%)", duration: len }, t0);
-                tlAbout.fromTo(ws, { opacity: 0.1, y: 12 }, { opacity: 1, y: 0, duration: wDur, stagger: wEach }, t0);
-                wCount += ws.length;
-            });
-            var wEnd = wStart + wCount * wEach + wDur;
-            $$(about, ".info-box").forEach(function (b, i) {
-                var side = i % 2 ? 1 : -1;
-                tlAbout.fromTo(b,
-                    { opacity: 0, x: D(side * 110), y: 24, scale: 0.9, rotation: side * 2 },
-                    { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.3 }, 0.55 + i * 0.22);
-            });
-
-            /* outgoing: only props the enter timeline does not touch on these elements */
             leave(about)
-                .to($(about, ".l1"), { xPercent: -6 }, 0)
-                .to($(about, ".l2"), { xPercent: 6 }, 0)
-                .to($(about, ".about-text"), { opacity: 0.5, y: -18 }, 0)
-                .to($(about, ".about-info"), { y: -30 }, 0);
+                .to(aLines, { x: function (i) { return [-90, 70, -40][i % 3]; } }, 0)
+                .to($(about, ".about-text"), { y: -36 }, 0)
+                .to($(about, ".about-info"), { y: 30 }, 0);
 
 
-            /* ===== PROJECTS ===== */
-
+            /* ===== PROJECTS: three independent, directional reveals ===== */
             var proj = sheets[2];
+            var pj = $$(proj, ".project");
+            var wipes = ["inset(0% 100% 0% 0%)", "inset(100% 0% 0% 0%)", "inset(0% 0% 0% 100%)"];
+            var infoFrom = [{ xPercent: -14 }, { yPercent: 18 }, { xPercent: 14 }];
+            var scaleFrom = [1.6, 1.3, 1.5];
             var tlProj = enter(proj);
-            labelIn(tlProj, proj, 120);
-            tlProj.fromTo($(proj, ".section-title .ln-in"), { xPercent: 70, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.35 }, 0.02);
-            zoom(tlProj, $(proj, ".section-title .ln-in"), 0.02, 0.5, 0.5, "100% 50%", 10);
-
-            var rows = $$(proj, ".project");
-
-            /* row 1 from the left, row 2 from the right, row 3 from the bottom with a clip */
-            tlProj.fromTo(rows[0], { x: D(-340), opacity: 0 }, { x: 0, opacity: 1, duration: 0.5 }, 0.15);
-            tlProj.fromTo(rows[1], { x: D(340), opacity: 0 }, { x: 0, opacity: 1, duration: 0.5 }, 0.32);
-            tlProj.fromTo(rows[2],
-                { y: D(140), clipPath: "inset(100% -2% -10% -2%)" },
-                { y: 0, clipPath: "inset(-10% -2% -10% -2%)", duration: 0.55 }, 0.5);
-
-            var rowAt = [0.15, 0.32, 0.5];
-            var clips = ["inset(0% 100% 0% 0%)", "inset(0% 0% 0% 100%)", "inset(100% 0% 0% 0%)"];
-
-            rows.forEach(function (row, i) {
-                var at = rowAt[i];
-
-                /* oversized numbers, each with its own motion */
-                if (i === 0) {
-                    tlProj.fromTo($(row, ".p-num"), { opacity: 0, xPercent: -90, scale: Z(0.35), transformOrigin: "0% 50%" }, { opacity: 1, xPercent: 0, scale: 1, duration: 0.45 }, at + 0.05);
-                } else if (i === 1) {
-                    tlProj.fromTo($(row, ".p-num"), { opacity: 0, scale: 0.25, rotation: 14, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, rotation: 0, duration: 0.5 }, at + 0.05);
-                } else {
-                    tlProj.fromTo($(row, ".p-num"), { opacity: 0, yPercent: 130, scale: Z(0.5), transformOrigin: "50% 100%" }, { opacity: 1, yPercent: 0, scale: 1, duration: 0.45 }, at + 0.1);
-                }
-
-                /* visual panel unmasks in its own direction */
-                tlProj.fromTo($(row, ".p-visual"), { clipPath: clips[i] }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5 }, at + 0.1);
-
-                /* masked title, then number label, description, tags and link slightly later */
-                tlProj.fromTo($(row, "h3 .ln-in"), { yPercent: 115 }, { yPercent: 0, duration: 0.3 }, at + 0.18);
-                zoom(tlProj, $(row, "h3 .ln-in"), at + 0.18, 0.42, 0.5, ["0% 100%", "100% 100%", "50% 100%"][i], 8, i === 1 ? { rotation: 3 } : null, true);
-                tlProj.fromTo($(row, ".project-number"), { opacity: 0, x: D(-30) }, { opacity: 1, x: 0, duration: 0.2 }, at + 0.15);
-                tlProj.fromTo($(row, ".p-main p"), { opacity: 0, x: D(i === 1 ? 60 : -60) }, { opacity: 1, x: 0, duration: 0.3 }, at + 0.28);
-                tlProj.fromTo($$(row, ".tech"), { opacity: 0, y: 14, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.2, stagger: 0.05 }, at + 0.36);
-                tlProj.fromTo($(row, ".project-link"), { opacity: 0, x: D(40) }, { opacity: 1, x: 0, duration: 0.25 }, at + 0.42);
-
-                /* the CSS compositions */
-                if (i === 0) {
-                    tlProj.fromTo($$(row, ".b"), { scaleY: 0 }, { scaleY: 1, duration: 0.35, stagger: 0.05 }, at + 0.25);
-                } else if (i === 1) {
-                    tlProj.fromTo($(row, ".ring"), { scale: 0 }, { scale: 1, duration: 0.45 }, at + 0.25);
-                    tlProj.fromTo($(row, ".aa"), { yPercent: 70, rotation: -6 }, { yPercent: 0, rotation: 0, duration: 0.4 }, at + 0.2);
-                    tlProj.fromTo($(row, ".dash"), { scaleX: 0, transformOrigin: "100% 50%" }, { scaleX: 1, duration: 0.3 }, at + 0.4);
-                } else {
-                    tlProj.fromTo($(row, ".c1"), { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35 }, at + 0.2);
-                    tlProj.fromTo($(row, ".c2"), { y: -50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, at + 0.28);
-                    tlProj.fromTo($(row, ".c3"), { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35 }, at + 0.36);
-                    tlProj.fromTo($(row, ".play"), { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.2 }, at + 0.55);
-                }
+            head(tlProj, proj);
+            pj.forEach(function (p, i) {
+                var at = 0.12 + i * 0.22;
+                tlProj.fromTo($(p, ".pj-visual"), { clipPath: wipes[i] }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5 }, at);
+                tlProj.fromTo($(p, ".pj-art-in"), { scale: scaleFrom[i] }, { scale: 1, duration: 0.6 }, at);
+                tlProj.fromTo($(p, ".pj-big"), { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45 }, at + 0.15);
+                tlProj.fromTo($(p, ".pj-info"),
+                    Object.assign({ opacity: 0 }, infoFrom[i]),
+                    { opacity: 1, xPercent: 0, yPercent: 0, duration: 0.45 }, at + 0.2);
+                tlProj.fromTo($(p, ".ln-in"), { yPercent: 115 }, { yPercent: 0, duration: 0.35 }, at + 0.25);
             });
 
             var tlProjLeave = leave(proj);
-            tlProjLeave.to($(proj, ".section-title"), { x: D(-50) }, 0);
-            rows.forEach(function (row, i) {
-                tlProjLeave.to($(row, ".p-main"), { xPercent: i === 1 ? 4 : -4, opacity: 0.55 }, 0);
-                tlProjLeave.to($(row, ".p-visual"), { scale: 1.06 }, 0);
+            pj.forEach(function (p, i) {
+                var dir = [1, -1, 1][i];
+                tlProjLeave.to($(p, ".pj-big"), i === 1 ? { y: -60 } : { x: 90 * dir }, 0);
+                tlProjLeave.to($(p, ".pj-art"), { scale: 1.1 }, 0);
+                tlProjLeave.to($(p, ".pj-info"), { y: [-24, -40, -16][i] }, 0);
             });
 
 
-            /* ===== SERVICES ===== */
-
+            /* ===== SERVICES: numerals tip up, headings rise, staircase rows ===== */
             var serv = sheets[3];
+            var rows = $$(serv, ".service");
             var tlServ = enter(serv);
-            labelIn(tlServ, serv, 120);
-            tlServ.fromTo($(serv, ".section-title .ln-in"), { xPercent: 70, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.35 }, 0.02);
-            zoom(tlServ, $(serv, ".section-title .ln-in"), 0.02, 0.5, 0.45, "0% 100%", 10, { rotation: -3 });
-            var svcs = $$(serv, ".service");
-
-            /* each service arrives from a different direction */
-            tlServ.fromTo(svcs[0], { x: D(-260), opacity: 0 }, { x: 0, opacity: 1, duration: 0.5 }, 0.12);
-            tlServ.fromTo(svcs[1], { x: D(260), opacity: 0 }, { x: 0, opacity: 1, duration: 0.5 }, 0.3);
-            tlServ.fromTo(svcs[2],
-                { y: D(130), opacity: 0, rotationX: -38, transformPerspective: 900, transformOrigin: "50% 100%" },
-                { y: 0, opacity: 1, rotationX: 0, duration: 0.55 }, 0.48);
-
-            var svcTitleFrom = [{ xPercent: -105 }, { xPercent: 105 }, { yPercent: 115 }];
-            svcs.forEach(function (s, i) {
-                var at = [0.12, 0.3, 0.48][i];
-                tlServ.fromTo($(s, ".service-number"),
-                    { clipPath: "inset(0% 0% 100% 0%)", scale: Z(0.25), rotation: i === 1 ? 6 : -6, transformOrigin: "0% 100%" },
-                    { clipPath: END, scale: 1, rotation: 0, duration: 0.5, ease: "power4.out" }, at + 0.05);
-                tlServ.fromTo($(s, "h3 .ln-in"), svcTitleFrom[i], { xPercent: 0, yPercent: 0, duration: 0.4 }, at + 0.16);
-                zoom(tlServ, $(s, "h3 .ln-in"), at + 0.16, 0.45, 0.5, ["0% 50%", "100% 50%", "50% 100%"][i], 8, null, true);
-                tlServ.fromTo($(s, "p"), { opacity: 0, y: 34, x: D(i % 2 ? 40 : -40) }, { opacity: 1, y: 0, x: 0, duration: 0.35 }, at + 0.3);
+            head(tlServ, serv);
+            rows.forEach(function (r, i) {
+                var at = 0.15 + i * 0.24;
+                tlServ.fromTo($(r, ".service-number"),
+                    { yPercent: 70, opacity: 0, rotation: -9, transformOrigin: "0% 100%" },
+                    { yPercent: 0, opacity: 1, rotation: 0, duration: 0.45 }, at);
+                tlServ.fromTo($(r, ".ln-in"), { yPercent: 115 }, { yPercent: 0, duration: 0.4 }, at + 0.1);
+                tlServ.fromTo($(r, "p"), { opacity: 0, xPercent: i % 2 ? 8 : -8 }, { opacity: 1, xPercent: 0, duration: 0.35 }, at + 0.22);
             });
 
-            leave(serv)
-                .to($(serv, ".section-title"), { x: D(-40) }, 0)
-                .to($$(serv, ".svc-body"), { y: -22, opacity: 0.55 }, 0)
-                .to(svcs[0], { xPercent: -3 }, 0)
-                .to(svcs[1], { xPercent: 3 }, 0)
-                .to(svcs[2], { xPercent: -3 }, 0);
+            var tlServLeave = leave(serv);
+            rows.forEach(function (r, i) {
+                tlServLeave.to(r, { x: [-70, 80, -60][i] }, 0);
+                tlServLeave.to($(r, ".service-number"), { y: -24 }, 0);
+            });
 
 
-            /* ===== SKILLS ===== */
-
+            /* ===== SKILLS: words rise out of their baseline in sequence; rows drift apart ===== */
             var skl = sheets[4];
+            var skRows = $$(skl, ".sk-row");
             var tlSkl = enter(skl);
-            labelIn(tlSkl, skl, 120);
-            tlSkl.fromTo($(skl, ".section-title .ln-in"), { xPercent: 70, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.35 }, 0.02);
-            zoom(tlSkl, $(skl, ".section-title .ln-in"), 0.02, 0.5, 0.5, "50% 100%", 10, { rotationX: -35, transformPerspective: 800 });
-            var skRows = $$(skl, ".skill-row");
-            skRows.forEach(function (r, i) {
-                var at = 0.12 + i * 0.22;
-                var side = i % 2 ? 1 : -1;
-                tlSkl.fromTo(r, { x: D(side * 360) }, { x: 0, duration: 0.6 }, at);
-                $$(r, ".skill").forEach(function (s, j) {
-                    var big = s.classList.contains("s-xxl") || s.classList.contains("s-xl");
-                    var from = { clipPath: "inset(-12% 100% -28% 0%)", opacity: 0 };
-                    var to = { clipPath: END, opacity: 1, duration: big ? 0.5 : 0.32 };
-                    from.scale = Z(big ? 0.4 : 0.65); to.scale = 1;
-                    from.transformOrigin = "0% 100%"; to.ease = "power3.out";
-                    if (big) {
-                        from.skewX = side * -10; to.skewX = 0;
-                        from.filter = B(8); to.filter = "blur(0px)";
-                    } else {
-                        from.yPercent = 40; to.yPercent = 0;
-                    }
-                    tlSkl.fromTo(s, from, to, at + 0.1 + j * 0.12);
+            head(tlSkl, skl);
+            var k = 0;
+            skRows.forEach(function (row, ri) {
+                tlSkl.fromTo(row, { xPercent: ri % 2 ? 18 : -18 }, { xPercent: 0, duration: 0.7 }, 0.12 + ri * 0.08);
+                $$(row, ".skill").forEach(function (s) {
+                    tlSkl.fromTo(s,
+                        { clipPath: "inset(100% 0% 0% 0%)", yPercent: 60 },
+                        { clipPath: "inset(0% 0% 0% 0%)", yPercent: 0, duration: 0.3 }, 0.15 + k * 0.075);
+                    k++;
                 });
             });
 
             var tlSklLeave = leave(skl);
-            tlSklLeave.to($(skl, ".section-title"), { x: D(-40) }, 0);
-            skRows.forEach(function (r, i) {
-                tlSklLeave.to(r, { xPercent: i % 2 ? -7 : 7, opacity: 0.6 }, 0);
+            skRows.forEach(function (row, ri) {
+                tlSklLeave.to(row, { x: ri % 2 ? 150 : -150 }, 0);
             });
 
 
-            /* ===== EXPERIENCE ===== */
-
+            /* ===== EXPERIENCE: the axis draws itself, dates slam in from the left ===== */
             var exp = sheets[5];
+            var items = $$(exp, ".timeline-item");
             var tlExp = enter(exp);
-            labelIn(tlExp, exp, 120);
-            tlExp.fromTo($(exp, ".section-title .ln-in"), { xPercent: 70, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.35 }, 0.02);
-            zoom(tlExp, $(exp, ".section-title .ln-in"), 0.02, 0.5, 0.5, "0% 50%", 10, { rotation: 2 });
-            tlExp.fromTo($(exp, ".timeline-line"), { scaleY: 0 }, { scaleY: 1, duration: 1.0 }, 0.12);
-            $$(exp, ".timeline-item").forEach(function (it, i) {
-                var at = 0.2 + i * 0.28;
-                tlExp.fromTo($(it, ".t-dot"), { scale: 0 }, { scale: 1, duration: 0.12 }, at);
-                /* dates from the right, behind a clip */
+            head(tlExp, exp);
+            tlExp.fromTo($(exp, ".timeline-line"),
+                { clipPath: "inset(0% 0% 100% 0%)" },
+                { clipPath: "inset(0% 0% 0% 0%)", duration: 0.9 }, 0.1);
+            items.forEach(function (it, i) {
+                var at = 0.2 + i * 0.26;
+                tlExp.fromTo($(it, ".timeline-dot"), { scale: 0 }, { scale: 1, duration: 0.2 }, at);
                 tlExp.fromTo($(it, ".timeline-date"),
-                    { clipPath: "inset(-12% -3% -12% 100%)", x: D(260), opacity: 0, scale: Z(0.5), transformOrigin: "100% 50%" },
-                    { clipPath: "inset(-12% -3% -12% -3%)", x: 0, opacity: 1, scale: 1, duration: 0.45, ease: "power3.out" }, at + 0.04);
-                /* role titles from the left */
-                tlExp.fromTo($(it, "h3"), { x: D(-130), opacity: 0, scale: Z(0.6), transformOrigin: "0% 50%" }, { x: 0, opacity: 1, scale: 1, duration: 0.35, ease: "power3.out" }, at + 0.14);
-                /* descriptions rise */
-                tlExp.fromTo($(it, "p"), { y: 44, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35 }, at + 0.24);
+                    { xPercent: -45, clipPath: "inset(0% 100% 0% 0%)" },
+                    { xPercent: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 0.4 }, at);
+                tlExp.fromTo($(it, ".tl-body"), { xPercent: 14, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.35 }, at + 0.12);
             });
 
             var tlExpLeave = leave(exp);
-            tlExpLeave.to($(exp, ".section-title"), { x: D(-40) }, 0);
-            $$(exp, ".t-in").forEach(function (t, i) {
-                tlExpLeave.to(t, { x: D(i % 2 ? 30 : -30), opacity: 0.6 }, 0);
+            items.forEach(function (it, i) {
+                tlExpLeave.to($(it, ".timeline-date"), { x: -80 - i * 30 }, 0);
+                tlExpLeave.to($(it, ".tl-body"), { x: 30 + i * 12 }, 0);
             });
 
 
-            /* ===== CONTACT ===== */
-
+            /* ===== CONTACT: the closing statement is built word by word, edge to edge ===== */
             var con = sheets[6];
             var tlCon = enter(con);
-            labelIn(tlCon, con, 120);
-            tlCon.fromTo($(con, ".c1 .ln-in"), { xPercent: -105, skewX: 8, scale: Z(0.5), filter: B(12), transformOrigin: "0% 50%" }, { xPercent: 0, skewX: 0, scale: 1, filter: "blur(0px)", duration: 0.55, ease: "power4.out" }, 0.04);
-            tlCon.fromTo($(con, ".c2 .ln-in"), { xPercent: 105, skewX: -8, scale: Z(0.35), filter: B(16), transformOrigin: "100% 50%" }, { xPercent: 0, skewX: 0, scale: 1, filter: "blur(0px)", duration: 0.65, ease: "power4.out" }, 0.2);
-            tlCon.fromTo($(con, ".c3 .ln-in"), { yPercent: 115, rotation: 3, scale: Z(0.6), filter: B(10), transformOrigin: "50% 100%" }, { yPercent: 0, rotation: 0, scale: 1, filter: "blur(0px)", duration: 0.5, ease: "power4.out" }, 0.36);
-            tlCon.fromTo($(con, ".contact-foot p"), { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.25 }, 0.62);
-            $$(con, ".contact-email").forEach(function (a, i) {
-                tlCon.fromTo(a, { opacity: 0, x: D(i % 2 ? 130 : -130), y: 14 }, { opacity: 1, x: 0, y: 0, duration: 0.3 }, 0.68 + i * 0.1);
-            });
-            tlCon.fromTo($(con, "footer"), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 1.0);
+            tlCon.fromTo($(con, ".section-label"), { opacity: 0, xPercent: -30 }, { opacity: 1, xPercent: 0, duration: 0.2 }, 0);
+            tlCon.fromTo($$(con, ".c-title .ln-in"),
+                { yPercent: 115, xPercent: function (i) { return [-12, 12, 22][i]; } },
+                { yPercent: 0, xPercent: 0, duration: 0.55, stagger: 0.14 }, 0.05);
+            tlCon.fromTo($(con, ".contact-bottom p"), { opacity: 0, yPercent: 40 }, { opacity: 1, yPercent: 0, duration: 0.25 }, 0.5);
+            tlCon.fromTo($$(con, ".contact-email"),
+                { clipPath: "inset(0% 100% 0% 0%)" },
+                { clipPath: "inset(0% 0% 0% 0%)", duration: 0.3, stagger: 0.12 }, 0.55);
+            tlCon.fromTo($(con, "footer"), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.85);
 
             ScrollTrigger.refresh();
 
